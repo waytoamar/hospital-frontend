@@ -191,9 +191,9 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
 
   const comoSection = section('Comorbidities', ticks(comoTicked) + comoLines.join(''));
 
-  // Investigations: before the visit is completed ("Lab investigation") they print
-  // as a numbered list the patient takes to the lab; on the final prescription they
-  // print as one line, next to the findings, so the record shows what was done.
+  // Investigations: printed only before the visit is completed ("Lab investigation"),
+  // as the list the patient takes to the lab. The final prescription shows only
+  // the doctor's investigation findings.
   const testNames = String(visit.labInvestigations || '')
     .split(/[,\n;]+/)
     .map((test) => test.trim())
@@ -205,7 +205,7 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
           'Investigations advised',
           `<ol class="inv">${testNames.map((test) => `<li>${escapeHtml(test)}</li>`).join('')}</ol>`,
         )
-      : section('Investigations', `<p>${testNames.map(escapeHtml).join(', ')}</p>`);
+      : ''; // final prescription: only the findings (below), not the test list
 
   // What the doctor read from the reports / films. Printed whenever written.
   const findingsSection = has(visit.investigationFindings)
