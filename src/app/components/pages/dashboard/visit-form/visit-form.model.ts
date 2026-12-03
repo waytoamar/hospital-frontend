@@ -26,6 +26,7 @@ export class VisitFormData {
   examination: ExamForm = emptyExamination();
   comorbidities: ComorbidityForm = emptyComorbidities();
   labInvestigations = '';
+  investigationFindings = '';
   comments = '';
   medicines: Medicine[] = [emptyMedicine()];
   followUpDate = '';
@@ -49,6 +50,7 @@ export class VisitFormData {
         this.symptoms ||
         this.diagnosis ||
         this.labInvestigations ||
+        this.investigationFindings ||
         this.comments ||
         Object.values(this.vitals).some(Boolean) ||
         Object.values(this.examination).some(Boolean) ||
@@ -87,6 +89,7 @@ export class VisitFormData {
     this.examination = { ...emptyExamination(), ...(visit.examination || {}) };
     this.comorbidities = { ...emptyComorbidities(), ...(visit.comorbidities || {}) };
     this.labInvestigations = visit.labInvestigations || '';
+    this.investigationFindings = visit.investigationFindings || '';
     this.comments = visit.comments || '';
     this.medicines = copyMedicines(visit.medicines);
     this.followUpDate = visit.followUpDate || '';
@@ -117,6 +120,7 @@ export class VisitFormData {
       examination: { ...this.examination },
       comorbidities: { ...this.comorbidities },
       labInvestigations: this.labInvestigations.trim(),
+      investigationFindings: this.investigationFindings.trim(),
       comments: this.comments.trim(),
       medicines: this.medicines.filter((medicine) => medicine.name.trim()),
       followUpDate: this.followUpDate || undefined,
@@ -140,6 +144,7 @@ export class VisitFormData {
       examination: this.examination,
       comorbidities: this.comorbidities,
       labInvestigations: this.labInvestigations,
+      investigationFindings: this.investigationFindings,
       comments: this.comments,
       medicines: this.medicines,
       followUpDate: this.followUpDate,

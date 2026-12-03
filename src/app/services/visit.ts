@@ -77,6 +77,7 @@ export interface Visit {
   examination?: Examination;
   comorbidities?: Comorbidities;
   labInvestigations?: string;
+  investigationFindings?: string;
   labResults?: LabResult[];
   labPhotos?: LabPhoto[];
   labSentAt?: string;

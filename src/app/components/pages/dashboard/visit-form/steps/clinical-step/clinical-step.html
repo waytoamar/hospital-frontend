@@ -144,6 +144,17 @@
   (picked)="changed.emit()"
 ></app-suggest-field>
 
+<h4 class="sub-head">Investigation findings</h4>
+<app-suggest-field
+  voice
+  multiline
+  [rows]="3"
+  label="Investigation findings"
+  placeholder="e.g. X-ray: right lower zone haziness. CBC: Hb 10.2"
+  [(value)]="form.investigationFindings"
+  (picked)="changed.emit()"
+></app-suggest-field>
+
 <!-- 5. Diagnosis (medicines are the next step) -->
 <h4 class="sub-head">Diagnosis</h4>
 

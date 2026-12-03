@@ -191,21 +191,29 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
 
   const comoSection = section('Comorbidities', ticks(comoTicked) + comoLines.join(''));
 
-  // Investigations: printed only before the visit is completed ("Lab investigation"),
-  // so the patient can show the doctor's tests at the scan centre / lab.
-  // The final prescription does not repeat them (the lab gives its own reports).
-  const investigationsSection =
-    visit.status !== 'Completed' && has(visit.labInvestigations)
+  // Investigations: before the visit is completed ("Lab investigation") they print
+  // as a numbered list the patient takes to the lab; on the final prescription they
+  // print as one line, next to the findings, so the record shows what was done.
+  const testNames = String(visit.labInvestigations || '')
+    .split(/[,\n;]+/)
+    .map((test) => test.trim())
+    .filter(Boolean);
+  const investigationsSection = !testNames.length
+    ? ''
+    : visit.status !== 'Completed'
       ? section(
           'Investigations advised',
-          `<ol class="inv">${String(visit.labInvestigations)
-            .split(/[,\n;]+/)
-            .map((test) => test.trim())
-            .filter(Boolean)
-            .map((test) => `<li>${escapeHtml(test)}</li>`)
-            .join('')}</ol>`,
+          `<ol class="inv">${testNames.map((test) => `<li>${escapeHtml(test)}</li>`).join('')}</ol>`,
         )
-      : '';
+      : section('Investigations', `<p>${testNames.map(escapeHtml).join(', ')}</p>`);
+
+  // What the doctor read from the reports / films. Printed whenever written.
+  const findingsSection = has(visit.investigationFindings)
+    ? section(
+        'Investigation findings',
+        `<p>${escapeHtml(String(visit.investigationFindings)).replace(/\n/g, '<br>')}</p>`,
+      )
+    : '';
 
   // ---- Diagnosis ----
   const diagnosisSection = section(
@@ -496,6 +504,7 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
                 ${comoSection}
                 ${diagnosisSection}
                 ${investigationsSection}
+                ${findingsSection}
                 ${medicineSection}
                 ${adviceSection}
                 ${followUpSection}
