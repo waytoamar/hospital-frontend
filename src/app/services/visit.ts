@@ -93,6 +93,10 @@ export interface Visit {
   visitDay?: string;
   source?: string; // 'WhatsApp' when the patient booked on WhatsApp
   arrivedAt?: string | null; // WhatsApp patient reached the clinic (reception marks it)
+  // Doctor's explicit acknowledgement of an allergy warning, set only when
+  // a warning was shown and confirmed for that one save. Never filled in
+  // automatically; `medicine` is the matched medicine names, joined.
+  allergyAlertAck?: { medicine: string; at: string };
 }
 
 @Injectable({

@@ -1,0 +1,179 @@
+<app-site-layout>
+  <section class="wrap book-page">
+    @if (!confirmation) {
+      <p class="eyebrow">Chest And Allergy Clinic · Chhindwara</p>
+      <h1>Book an appointment</h1>
+      <p class="lead">
+        Choose a day and a time. You will get a token number — please arrive a
+        little before your time and pay at the clinic.
+        @if (timings) {
+          <span class="timings">Clinic timings: {{ timings }}</span>
+        }
+      </p>
+
+      @if (daysError) {
+        <p class="error" role="alert">{{ daysError }}</p>
+      }
+
+      <!-- Step 1: day -->
+      <h2>1. Choose a day</h2>
+      @if (loadingDays && days.length > 0 && !days[0].loaded) {
+        <p class="muted">Loading the next 7 days…</p>
+      }
+      <div class="day-row">
+        @for (option of days; track option.day) {
+          <button
+            type="button"
+            class="day-btn"
+            [class.selected]="selectedDay?.day === option.day"
+            [disabled]="dayDisabled(option)"
+            (click)="selectDay(option)"
+          >
+            <span class="day-label">{{ option.label }}</span>
+            <span class="day-note">{{ dayNote(option) }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- Step 2: time slot -->
+      @if (selectedDay) {
+        <h2>2. Choose a time</h2>
+        @if (selectedDay.closed) {
+          <p class="muted">
+            The clinic is closed on {{ selectedDay.label }}
+            @if (selectedDay.reason) {
+              ({{ selectedDay.reason }})
+            }
+            — please choose another day.
+          </p>
+        } @else if (selectedDay.loadFailed) {
+          <p class="error" role="alert">Could not load the time slots for this day. Please try again.</p>
+        } @else {
+          <p class="muted">
+            This is an approximate arrival time. Patients are seen in token order.
+          </p>
+          <div class="slot-row">
+            @for (slot of selectedDay.slots; track slot.time) {
+              <button
+                type="button"
+                class="slot-btn"
+                [class.selected]="selectedTime === slot.time"
+                [disabled]="!slot.available"
+                (click)="selectTime(slot.time)"
+              >
+                {{ slot.time }}
+              </button>
+            }
+            @if (selectedDay.slots.length === 0) {
+              <p class="muted">No time slots for this day.</p>
+            }
+          </div>
+        }
+
+        <!-- Step 3: patient details -->
+        <h2>3. Patient details</h2>
+        <div class="form">
+          <label>
+            Patient name
+            <input
+              type="text"
+              [(ngModel)]="patientName"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Full name"
+              autocomplete="name"
+            />
+          </label>
+          <div class="form-row">
+            <label>
+              Age
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="3"
+                [(ngModel)]="age"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="e.g. 45"
+              />
+            </label>
+            <label>
+              Gender
+              <select [(ngModel)]="gender" [ngModelOptions]="{ standalone: true }">
+                <option value="">Select</option>
+                @for (g of genders; track g) {
+                  <option [value]="g">{{ g }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <label>
+            Mobile number
+            <input
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              [(ngModel)]="phone"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="10-digit mobile number"
+              autocomplete="tel"
+            />
+          </label>
+          <label>
+            Problem (optional)
+            <textarea
+              rows="3"
+              [(ngModel)]="problem"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Briefly describe the problem, e.g. cough and breathlessness"
+            ></textarea>
+          </label>
+        </div>
+
+        @if (errorMessage) {
+          <p class="error" role="alert">
+            {{ errorMessage }}
+            @if (existingToken) {
+              <span class="existing">Your existing token is {{ existingToken }}.</span>
+            }
+          </p>
+        }
+
+        <button type="button" class="book-btn" [disabled]="booking" (click)="book()">
+          {{ booking ? 'Booking…' : 'Book appointment' }}
+        </button>
+      }
+    } @else {
+      <!-- Confirmation screen -->
+      <p class="confirm-note">Your appointment is booked.</p>
+      <div class="confirm-card">
+        <p class="token-label">Your token number</p>
+        <p class="token-big">{{ confirmation.token }}</p>
+        <p class="confirm-line">
+          <strong>{{ confirmation.patientName }}</strong>
+          @if (selectedDay) {
+            · {{ selectedDay.label }}
+          } @else {
+            · {{ confirmation.day }}
+          }
+          · {{ confirmation.time }}
+        </p>
+        <p class="muted">Patient ID: {{ confirmation.patientId }}. Please show this token at the clinic.</p>
+      </div>
+
+      <div class="pay-box">
+        <h2>Payment</h2>
+        @if (upiId) {
+          <p>Pay at the clinic, or pay online with this UPI ID:</p>
+          <p class="upi-id">{{ upiId }}</p>
+          <div class="qr-placeholder">
+            UPI QR code appears here once the clinic configures it — do not scan a test code
+          </div>
+        } @else {
+          <p>Pay at the clinic.</p>
+        }
+      </div>
+
+      <button type="button" class="book-btn" (click)="bookAnother()">Book another appointment</button>
+      <a class="home-link" routerLink="/">Back to home</a>
+    }
+  </section>
+</app-site-layout>

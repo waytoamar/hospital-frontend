@@ -8,65 +8,75 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
+    loadComponent: () => import('./components/pages/home/home').then((m) => m.Home),
   },
   {
     path: 'about',
-    loadComponent: () => import('./pages/about/about').then((m) => m.About),
+    loadComponent: () => import('./components/pages/about/about').then((m) => m.About),
   },
   {
     // Meta needs this link for WhatsApp Business
     path: 'privacy',
-    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+    loadComponent: () => import('./components/pages/privacy/privacy').then((m) => m.Privacy),
+  },
+  {
+    // Public appointment booking (no login); creates a normal visit, pay at the clinic
+    path: 'book',
+    loadComponent: () => import('./components/pages/book/book').then((m) => m.Book),
   },
 
   // ---- Sign in ----
   {
     path: 'welcome',
-    loadComponent: () => import('./pages/welcome/welcome').then((m) => m.Welcome),
+    loadComponent: () => import('./components/pages/welcome/welcome').then((m) => m.Welcome),
   },
   {
     path: 'login',
-    loadComponent: () => import('./pages/login/login').then((m) => m.LoginComponent),
+    loadComponent: () => import('./components/pages/login/login').then((m) => m.LoginComponent),
   },
   {
     path: 'pin/:role',
-    loadComponent: () => import('./pages/pin-login/pin-login').then((m) => m.PinLogin),
+    loadComponent: () => import('./components/pages/pin-login/pin-login').then((m) => m.PinLogin),
   },
   {
     path: 'forgot-password',
-    loadComponent: () => import('./pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+    loadComponent: () => import('./components/pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   {
     path: 'reset-password',
-    loadComponent: () => import('./pages/reset-password/reset-password').then((m) => m.ResetPassword),
+    loadComponent: () => import('./components/pages/reset-password/reset-password').then((m) => m.ResetPassword),
   },
 
   // ---- Staff screens ----
   {
     path: 'dashboard',
     canActivate: [roleGuard('doctor')],
-    loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+    loadComponent: () => import('./components/pages/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'analytics',
+    canActivate: [roleGuard('doctor')],
+    loadComponent: () => import('./components/pages/dashboard/analytics/analytics').then((m) => m.Analytics),
   },
   {
     path: 'staff',
     canActivate: [roleGuard('doctor')],
-    loadComponent: () => import('./pages/staff-manager/staff-manager').then((m) => m.StaffManager),
+    loadComponent: () => import('./components/pages/staff-manager/staff-manager').then((m) => m.StaffManager),
   },
   {
     path: 'reception',
     canActivate: [roleGuard('receptionist')],
-    loadComponent: () => import('./pages/reception/reception').then((m) => m.Reception),
+    loadComponent: () => import('./components/pages/reception/reception').then((m) => m.Reception),
   },
   {
     path: 'pharmacy',
     canActivate: [roleGuard('pharmacist')],
-    loadComponent: () => import('./pages/pharmacy/pharmacy').then((m) => m.Pharmacy),
+    loadComponent: () => import('./components/pages/pharmacy/pharmacy').then((m) => m.Pharmacy),
   },
   {
     path: 'lab',
     canActivate: [roleGuard('lab')],
-    loadComponent: () => import('./pages/lab/lab').then((m) => m.Lab),
+    loadComponent: () => import('./components/pages/lab/lab').then((m) => m.Lab),
   },
 
   { path: '**', redirectTo: 'welcome' },

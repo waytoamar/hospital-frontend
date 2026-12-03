@@ -1,0 +1,247 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Analytics</h1>
+      <p>Patients and collections for the chosen dates, from the clinic records.</p>
+    </div>
+    <a class="outline-btn back-link" routerLink="/dashboard">← Back to dashboard</a>
+  </div>
+
+  <form class="controls card" (ngSubmit)="load()">
+    <label>
+      From
+      <input type="date" name="from" [(ngModel)]="from" required />
+    </label>
+    <label>
+      To
+      <input type="date" name="to" [(ngModel)]="to" required />
+    </label>
+    <button class="primary-btn" type="submit" [disabled]="loading">
+      {{ loading ? 'Loading…' : 'Show' }}
+    </button>
+    <span class="range-note">Up to 366 days. Default: the last 30 days.</span>
+  </form>
+
+  @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+
+  @if (loading && !hasData) {
+    <p class="loading" role="status">Loading analytics…</p>
+  }
+
+  @if (data; as d) {
+    @if (isEmpty) {
+      <p class="empty-state" role="status">No visits in this range.</p>
+    } @else {
+      <div class="totals">
+        <div class="box">
+          <small>Patients</small>
+          <b>{{ d.totals.patients }}</b>
+          <em>{{ d.totals.newPatients }} new · {{ d.totals.repeatPatients }} repeat</em>
+        </div>
+        <div class="box">
+          <small>Cash</small>
+          <b>₹{{ d.totals.cash }}</b>
+        </div>
+        <div class="box">
+          <small>UPI</small>
+          <b>₹{{ d.totals.upi }}</b>
+        </div>
+        <div class="box total">
+          <small>Total collected</small>
+          <b>₹{{ d.totals.total }}</b>
+          <em>{{ d.from }} to {{ d.to }}</em>
+        </div>
+      </div>
+
+      <div class="charts">
+        <section class="card chart-card" aria-labelledby="patients-title">
+          <h2 id="patients-title">Patients per day</h2>
+          <svg
+            viewBox="0 0 640 220"
+            role="img"
+            [attr.aria-label]="'Line chart of patients per day from ' + d.from + ' to ' + d.to"
+          >
+            <title>Patients per day</title>
+            @for (tick of patientTicks; track $index) {
+              <line
+                [attr.x1]="box.padLeft"
+                [attr.x2]="box.width - box.padRight"
+                [attr.y1]="tick.y"
+                [attr.y2]="tick.y"
+                class="grid"
+              />
+              <text [attr.x]="box.padLeft - 6" [attr.y]="tick.y + 4" text-anchor="end" class="axis">
+                {{ tick.value }}
+              </text>
+            }
+            <path [attr.d]="patientsArea()" class="area" />
+            <path [attr.d]="patientsLine()" class="line" />
+            @for (day of days; track day.day; let i = $index) {
+              <circle [attr.cx]="labelX(i)" [attr.cy]="patientY(day.patients)" r="2.5" class="dot">
+                <title>{{ day.day }}: {{ day.patients }} patients</title>
+              </circle>
+            }
+            @for (idx of labelIndices; track idx) {
+              @if (days[idx]; as day) {
+                <text [attr.x]="labelX(idx)" [attr.y]="box.height - 6" text-anchor="middle" class="axis">
+                  {{ labelFor(day.day) }}
+                </text>
+              }
+            }
+          </svg>
+          @if (peakDay; as peak) {
+            <p class="chart-note">
+              Busiest day: {{ peak.patients }} patients on {{ peak.day }}.
+            </p>
+          }
+        </section>
+
+        <section class="card chart-card" aria-labelledby="collections-title">
+          <h2 id="collections-title">Collections per day</h2>
+          <p class="legend">
+            <span><i class="swatch cash"></i> Cash</span>
+            <span><i class="swatch upi"></i> UPI</span>
+          </p>
+          <svg
+            viewBox="0 0 640 220"
+            role="img"
+            [attr.aria-label]="'Stacked bar chart of cash and UPI collections per day from ' + d.from + ' to ' + d.to"
+          >
+            <title>Collections per day</title>
+            @for (tick of collectionTicks; track $index) {
+              <line
+                [attr.x1]="box.padLeft"
+                [attr.x2]="box.width - box.padRight"
+                [attr.y1]="tick.y"
+                [attr.y2]="tick.y"
+                class="grid"
+              />
+              <text [attr.x]="box.padLeft - 6" [attr.y]="tick.y + 4" text-anchor="end" class="axis">
+                ₹{{ tick.value }}
+              </text>
+            }
+            @for (bar of collectionBars; track bar.day.day) {
+              <rect
+                [attr.x]="bar.x"
+                [attr.y]="bar.cashY"
+                [attr.width]="bar.width"
+                [attr.height]="bar.cashHeight"
+                class="bar-cash"
+              >
+                <title>{{ bar.day.day }}: Cash ₹{{ bar.day.cash }}, UPI ₹{{ bar.day.upi }}</title>
+              </rect>
+              <rect
+                [attr.x]="bar.x"
+                [attr.y]="bar.upiY"
+                [attr.width]="bar.width"
+                [attr.height]="bar.upiHeight"
+                class="bar-upi"
+              >
+                <title>{{ bar.day.day }}: Cash ₹{{ bar.day.cash }}, UPI ₹{{ bar.day.upi }}</title>
+              </rect>
+            }
+            @for (idx of labelIndices; track idx) {
+              @if (days[idx]; as day) {
+                <text [attr.x]="labelX(idx)" [attr.y]="box.height - 6" text-anchor="middle" class="axis">
+                  {{ labelFor(day.day) }}
+                </text>
+              }
+            }
+          </svg>
+          @if (peakCollectionDay; as peak) {
+            <p class="chart-note">
+              Highest collection: ₹{{ peak.total }} on {{ peak.day }} (Cash ₹{{ peak.cash }}, UPI ₹{{ peak.upi }}).
+            </p>
+          }
+        </section>
+
+        <section class="card chart-card" aria-labelledby="disease-title">
+          <h2 id="disease-title">Disease mix</h2>
+          @if (d.diseaseMix.length) {
+            <svg
+              [attr.viewBox]="'0 0 520 ' + d.diseaseMix.length * 30"
+              role="img"
+              [attr.aria-label]="'Horizontal bar chart of the most common diseases from ' + d.from + ' to ' + d.to"
+            >
+              <title>Disease mix</title>
+              @for (item of d.diseaseMix; track item.disease; let i = $index) {
+                <text x="0" [attr.y]="i * 30 + 19" class="disease-label">{{ diseaseLabel(item.disease) }}</text>
+                <rect
+                  x="190"
+                  [attr.y]="i * 30 + 6"
+                  [attr.width]="diseaseWidth(item.count)"
+                  height="18"
+                  rx="4"
+                  class="disease-bar"
+                >
+                  <title>{{ item.disease }}: {{ item.count }} patients</title>
+                </rect>
+                <text x="498" [attr.y]="i * 30 + 19" text-anchor="end" class="axis">
+                  {{ item.count }}
+                </text>
+              }
+            </svg>
+            <p class="chart-note">Top {{ d.diseaseMix.length }} diseases by number of visits.</p>
+          } @else {
+            <p class="empty-state">No disease recorded in this range.</p>
+          }
+        </section>
+
+        <section class="card chart-card" aria-labelledby="new-repeat-title">
+          <h2 id="new-repeat-title">New vs repeat patients</h2>
+          <div class="donut-wrap">
+            <svg
+              viewBox="0 0 160 160"
+              role="img"
+              [attr.aria-label]="
+                'Donut chart: ' + d.totals.newPatients + ' new patients and ' + d.totals.repeatPatients + ' repeat patients'
+              "
+            >
+              <title>New vs repeat patients</title>
+              <g transform="rotate(-90 80 80)">
+                <circle cx="80" cy="80" [attr.r]="donutRadius" class="donut-track" />
+                <circle
+                  cx="80"
+                  cy="80"
+                  [attr.r]="donutRadius"
+                  class="donut-new"
+                  [attr.stroke-dasharray]="newSegment.dasharray"
+                  [attr.stroke-dashoffset]="newSegment.dashoffset"
+                >
+                  <title>New: {{ d.totals.newPatients }} patients</title>
+                </circle>
+                <circle
+                  cx="80"
+                  cy="80"
+                  [attr.r]="donutRadius"
+                  class="donut-repeat"
+                  [attr.stroke-dasharray]="repeatSegment.dasharray"
+                  [attr.stroke-dashoffset]="repeatSegment.dashoffset"
+                >
+                  <title>Repeat: {{ d.totals.repeatPatients }} patients</title>
+                </circle>
+              </g>
+              <text x="80" y="76" text-anchor="middle" class="donut-total">{{ d.totals.patients }}</text>
+              <text x="80" y="94" text-anchor="middle" class="axis">patients</text>
+            </svg>
+            <ul class="legend-list">
+              <li>
+                <i class="swatch new"></i>
+                New: <b>{{ d.totals.newPatients }}</b> ({{ newPercent }}%)
+              </li>
+              <li>
+                <i class="swatch repeat"></i>
+                Repeat: <b>{{ d.totals.repeatPatients }}</b> ({{ repeatPercent }}%)
+              </li>
+            </ul>
+          </div>
+          <p class="chart-note">
+            A patient counts as new on their first visit; later visits count as repeat.
+          </p>
+        </section>
+      </div>
+    }
+  }
+</div>

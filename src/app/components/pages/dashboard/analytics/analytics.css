@@ -1,0 +1,287 @@
+/* Analytics screen. It lives outside the dashboard component, so it
+   defines the same palette variables here instead of inheriting them. */
+:host {
+  --primary: #1f7a4d;
+  --primary-dark: #17603c;
+  --primary-soft: #e6f4ec;
+  --coral: #ef6f55;
+  --coral-soft: #fdece8;
+  --ink: #10262f;
+  --muted: #6b7f84;
+  --line: #cfe1e1;
+  --bg: #e6f1f1;
+  --card: #ffffff;
+  --gold: #f0c75e;
+  --c-followup: #16a3aa;
+
+  display: block;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 24px 80px;
+}
+
+.back-link {
+  text-decoration: none;
+}
+
+.card {
+  padding: 14px 16px;
+  border: 1px solid #e3e8ee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+/* ---- Date range ---- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.controls input[type='date'] {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.range-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  padding: 10px 14px;
+  border: 1px solid #f5c2bd;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #b3261e;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.loading {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- Totals (same boxes as the Collections card) ---- */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #e3e8ee;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.box small {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.box b {
+  font-size: 22px;
+}
+
+.box em {
+  color: #64748b;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.box.total {
+  border-color: #9ad6b0;
+  background: #e3f6ea;
+}
+
+/* ---- Charts ---- */
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-card h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.chart-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.grid {
+  stroke: #e3e8ee;
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.area {
+  fill: var(--primary-soft);
+}
+
+.dot {
+  fill: var(--primary);
+}
+
+.bar-cash {
+  fill: var(--primary);
+}
+
+.bar-upi {
+  fill: var(--c-followup);
+}
+
+.disease-label {
+  fill: var(--ink);
+  font-size: 13px;
+}
+
+.disease-bar {
+  fill: var(--primary);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.swatch.cash,
+.swatch.new {
+  background: var(--primary);
+}
+
+.swatch.upi {
+  background: var(--c-followup);
+}
+
+.swatch.repeat {
+  background: var(--gold);
+}
+
+/* ---- Donut ---- */
+.donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut-wrap svg {
+  flex: 0 0 160px;
+  width: 160px;
+}
+
+.donut-track {
+  fill: none;
+  stroke: #eef2f6;
+  stroke-width: 22;
+}
+
+.donut-new,
+.donut-repeat {
+  fill: none;
+  stroke-width: 22;
+}
+
+.donut-new {
+  stroke: var(--primary);
+}
+
+.donut-repeat {
+  stroke: var(--gold);
+}
+
+.donut-total {
+  fill: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.legend-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.legend-list li {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+
+  .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 18px 14px 60px;
+  }
+}
