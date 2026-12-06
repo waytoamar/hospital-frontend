@@ -29,10 +29,20 @@ interface Money {
   amount: number;
 }
 
+/** A patient of the day with no bill yet (from /api/reception/summary). */
+interface NotBilled {
+  visitId: string;
+  patientName: string;
+  patientId: string;
+  token: string;
+  status: string;
+}
+
 interface Summary {
   date: string;
   patients: number;
   notBilled: number;
+  notBilledList?: NotBilled[];
   split: number;
   cash: Money;
   upi: Money;
@@ -502,6 +512,16 @@ export class Reception implements OnInit, OnDestroy {
   }
 
   // ---- Edit visit (page 1 only: name, age, gender, phone, vitals) ----
+
+  /** "No bill" list: tap a name to open that patient's bill. */
+  openBill(item: NotBilled): void {
+    const visit = [...this.columns.flatMap((column) => column.items), ...this.atLab].find(
+      (v) => v._id === item.visitId,
+    );
+    if (visit) {
+      this.openEdit(visit);
+    }
+  }
 
   openEdit(v: QueueItem): void {
     const vit = (v as QueueItem & { vitals?: Partial<DeskVitals> }).vitals || {};

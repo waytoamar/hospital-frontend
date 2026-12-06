@@ -5,10 +5,20 @@ export interface MoneyCount {
   amount: number;
 }
 
+/** A patient of the day with no bill yet. */
+export interface NotBilled {
+  visitId: string;
+  patientName: string;
+  patientId: string;
+  token: string;
+  status: string;
+}
+
 export interface DaySummary {
   date: string;
   patients: number;
   notBilled: number;
+  notBilledList?: NotBilled[];
   split: number;
   feeChanges?: number;
   cash: MoneyCount;

@@ -15,7 +15,7 @@ export class MicButton implements OnDestroy {
   @Input() label = '';
   @Output() heard = new EventEmitter<string>();
 
-  private readonly id = `mic-${nextId++}`;
+  readonly id = `mic-${nextId++}`;
 
   constructor(readonly voice: VoiceInputService) {}
 

@@ -156,3 +156,27 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Names of patients with no bill */
+.nobill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nobill-list li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border: 1px solid #f3c58f;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.nobill-list small {
+  color: #7a6a55;
+  font-size: 11px;
+}

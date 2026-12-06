@@ -18,7 +18,9 @@
     }
   </button>
 
-  @if (listening && voice.error) {
+  @if (voice.lastId === id && voice.error) {
     <span class="error">{{ voice.error }}</span>
+  } @else if (voice.lastId === id && voice.status) {
+    <span class="status">{{ voice.status }}</span>
   }
 }

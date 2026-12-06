@@ -71,7 +71,7 @@
         <div
           class="pcard"
           *ngFor="let v of pagedQueue; trackBy: trackById"
-          [class.one-action]="v.status !== 'Waiting' && view !== 'lab'"
+          [class.one-action]="v.status !== 'Waiting'"
         >
           <div class="pcard-top">
             <span class="tok">{{ v.token }}</span>
@@ -100,7 +100,6 @@
             <span class="pcard-actions">
               <button
                 class="edit-btn"
-                *ngIf="view !== 'lab'"
                 (click)="openEdit(v)"
                 aria-label="Edit patient details"
               >
@@ -211,9 +210,20 @@
         </span>
         <span *ngIf="s.split">Split (cash + UPI): <b>{{ s.split }}</b></span>
       </div>
-      <p class="coll-warn" *ngIf="s.notBilled">
-        ⚠ {{ s.notBilled }} patient(s) have no bill entered
-      </p>
+      <div class="coll-warn" *ngIf="s.notBilled">
+        ⚠ {{ s.notBilled }} patient(s) have no bill entered — tap a name to add the bill
+        <div class="nobill-list">
+          <button
+            type="button"
+            class="nobill"
+            *ngFor="let n of s.notBilledList || []"
+            (click)="openBill(n)"
+          >
+            <b>{{ n.patientName }}</b>
+            <small>{{ n.token }} · {{ n.patientId }} · {{ n.status }}</small>
+          </button>
+        </div>
+      </div>
       </ng-container>
     </section>
 

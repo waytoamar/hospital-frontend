@@ -1,5 +1,6 @@
 import { Injectable, NgZone } from '@angular/core';
 import { cleanDictation } from './medical-words';
+import { WhisperRecorder } from './whisper-recorder';
 
 // Chrome / Edge only. Not in the TypeScript DOM types, so it is typed loosely here.
 type Recognition = {
@@ -18,44 +19,115 @@ const RecognitionClass: (new () => Recognition) | undefined =
     ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
     : undefined;
 
+type Engine = 'whisper' | 'google';
+
+/** Saved choice (localStorage "voiceEngine"); free offline Whisper unless set to "google". */
+function savedEngine(): Engine {
+  try {
+    return localStorage.getItem('voiceEngine') === 'google' ? 'google' : 'whisper';
+  } catch {
+    return 'whisper';
+  }
+}
+
 /**
  * Speech to text for the doctor's notes ("fever, polyuria, cough for 3 days").
+ * Two engines:
+ *  - whisper (default): free, runs on this computer, understands medical words better.
+ *    Text appears 1-3 seconds after each pause.
+ *  - google: Chrome's built-in voice typing (needs internet). Used automatically
+ *    when the Whisper model cannot load.
  * Only one microphone listens at a time.
  */
 @Injectable({ providedIn: 'root' })
 export class VoiceInputService {
-  readonly supported = !!RecognitionClass;
+  engine: Engine = WhisperRecorder.supported() ? savedEngine() : 'google';
+  readonly supported = WhisperRecorder.supported() || !!RecognitionClass;
 
   /** Which mic button is listening right now (null = none). */
   activeId: string | null = null;
+  /** The mic pressed last: its messages stay under it after it stops. */
+  lastId: string | null = null;
   error = '';
+  /** "Downloading voice model… 40%", "Writing…" — shown under the mic. */
+  status = '';
 
   private recognition: Recognition | null = null;
+  private recorder: WhisperRecorder | null = null;
 
   constructor(private zone: NgZone) {}
 
   /**
    * Starts listening; every finished phrase is passed to onText. Calling again stops.
-   * Chrome ends a session by itself after a pause (or about a minute), so it is
-   * restarted until the doctor presses the mic again. Words still being spoken
-   * when it ends (not yet "final") are kept, not dropped.
+   * Google: Chrome ends a session by itself after a pause, so it is restarted until
+   * the doctor presses the mic again, and unfinished words are kept, not dropped.
    */
   toggle(id: string, onText: (text: string) => void): void {
     const wasActive = this.activeId === id;
     this.stop();
-    if (wasActive || !RecognitionClass) {
+    if (wasActive) {
       return;
     }
     this.error = '';
     this.activeId = id;
-    this.listen(id, onText);
+    this.lastId = id;
+    if (this.engine === 'whisper') {
+      this.listenWhisper(id, onText);
+    } else if (RecognitionClass) {
+      this.listen(id, onText);
+    } else {
+      this.activeId = null;
+    }
   }
 
   stop(): void {
     const recognition = this.recognition;
     this.recognition = null;
-    this.activeId = null;
     recognition?.stop();
+    const recorder = this.recorder;
+    this.recorder = null;
+    recorder?.stop();
+    this.activeId = null;
+  }
+
+  private listenWhisper(id: string, onText: (text: string) => void): void {
+    const recorder = new WhisperRecorder({
+      onText: (raw) => {
+        const text = cleanDictation(raw);
+        if (text) {
+          this.zone.run(() => onText(text));
+        }
+      },
+      onStatus: (status) => this.zone.run(() => (this.status = status)),
+      onError: (message) =>
+        this.zone.run(() => {
+          console.error('Voice model:', message);
+          this.status = '';
+          // Model could not load (no internet the first time, old computer...):
+          // switch to Chrome's voice typing so the doctor can carry on.
+          if (RecognitionClass) {
+            this.engine = 'google';
+            this.error = 'Offline voice model could not load. Using Chrome voice typing; press the mic again.';
+          } else {
+            this.error = 'Voice model could not load. Check the internet and try again.';
+          }
+          if (this.activeId === id) {
+            this.stop();
+          }
+        }),
+    });
+    this.recorder = recorder;
+    recorder.start().catch((error) =>
+      this.zone.run(() => {
+        this.error =
+          error?.name === 'NotAllowedError'
+            ? 'Microphone is blocked. Click the lock icon in the address bar and allow the microphone.'
+            : 'Could not start the microphone. Check that one is connected.';
+        if (this.recorder === recorder) {
+          this.stop();
+        }
+      }),
+    );
   }
 
   private listen(id: string, onText: (text: string) => void): void {

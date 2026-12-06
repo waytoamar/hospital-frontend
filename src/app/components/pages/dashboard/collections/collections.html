@@ -40,7 +40,17 @@
     </div>
 
     @if (s.notBilled) {
-      <p class="warn">⚠ {{ s.notBilled }} patient(s) have no bill entered</p>
+      <div class="warn">
+        ⚠ {{ s.notBilled }} patient(s) have no bill entered
+        <ul class="nobill-list">
+          @for (n of s.notBilledList || []; track n.visitId) {
+            <li>
+              <b>{{ n.patientName }}</b>
+              <small>{{ n.token }} · {{ n.patientId }} · {{ n.status }}</small>
+            </li>
+          }
+        </ul>
+      </div>
     }
 
     @if (s.feeChanges) {
