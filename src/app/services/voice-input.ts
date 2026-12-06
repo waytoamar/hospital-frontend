@@ -10,6 +10,7 @@ type Recognition = {
   onresult: ((event: any) => void) | null;
   onerror: ((event: any) => void) | null;
   onend: (() => void) | null;
+  onaudiostart: (() => void) | null;
   start(): void;
   stop(): void;
 };
@@ -21,27 +22,31 @@ const RecognitionClass: (new () => Recognition) | undefined =
 
 type Engine = 'whisper' | 'google';
 
-/** Saved choice (localStorage "voiceEngine"); free offline Whisper unless set to "google". */
+/**
+ * Saved choice (localStorage "voiceEngine"). Chrome's voice typing is the default:
+ * it writes while the doctor speaks. Whisper understood a little more but took
+ * ~17 s for 9 s of speech on the clinic laptop, so it is used only when
+ * localStorage.voiceEngine is set to "whisper" (for a faster computer).
+ */
 function savedEngine(): Engine {
   try {
-    return localStorage.getItem('voiceEngine') === 'google' ? 'google' : 'whisper';
+    return localStorage.getItem('voiceEngine') === 'whisper' ? 'whisper' : 'google';
   } catch {
-    return 'whisper';
+    return 'google';
   }
 }
 
 /**
  * Speech to text for the doctor's notes ("fever, polyuria, cough for 3 days").
  * Two engines:
- *  - whisper (default): free, runs on this computer, understands medical words better.
- *    Text appears 1-3 seconds after each pause.
- *  - google: Chrome's built-in voice typing (needs internet). Used automatically
- *    when the Whisper model cannot load.
+ *  - google (default): Chrome's built-in voice typing, instant, needs internet.
+ *  - whisper: free, runs on this computer; slower, for a computer with a good graphics chip.
+ * Both pass through cleanDictation(), which fixes chest/heart medical words.
  * Only one microphone listens at a time.
  */
 @Injectable({ providedIn: 'root' })
 export class VoiceInputService {
-  engine: Engine = WhisperRecorder.supported() ? savedEngine() : 'google';
+  engine: Engine = RecognitionClass ? savedEngine() : WhisperRecorder.supported() ? 'whisper' : 'google';
   readonly supported = WhisperRecorder.supported() || !!RecognitionClass;
 
   /** Which mic button is listening right now (null = none). */
@@ -81,6 +86,7 @@ export class VoiceInputService {
   }
 
   stop(): void {
+    this.status = '';
     const recognition = this.recognition;
     this.recognition = null;
     recognition?.stop();
@@ -130,8 +136,19 @@ export class VoiceInputService {
     );
   }
 
-  private listen(id: string, onText: (text: string) => void): void {
+  private listen(id: string, onText: (text: string) => void, restart = false): void {
     const recognition = new RecognitionClass!();
+    // The mic takes about a second to open: words said before that are lost,
+    // so the doctor is told to wait until "Speak now" shows.
+    if (!restart) {
+      this.status = 'Starting mic… wait';
+    }
+    recognition.onaudiostart = () =>
+      this.zone.run(() => {
+        if (this.recognition === recognition) {
+          this.status = 'Speak now';
+        }
+      });
     recognition.lang = 'en-IN';
     recognition.continuous = true;
     recognition.interimResults = true;
@@ -140,6 +157,7 @@ export class VoiceInputService {
     let pending = '';
     const send = (raw: string) => {
       const text = cleanDictation(raw);
+      console.log('[voice] typed into the box:', text);
       if (text) {
         this.zone.run(() => onText(text));
       }
@@ -157,7 +175,10 @@ export class VoiceInputService {
         }
       }
       pending = interim;
+      // Seen in the browser console (F12, filter "voice"): what Chrome heard.
+      if (interim.trim()) console.log('[voice] hearing:', interim.trim());
       if (finished.trim()) {
+        console.log('[voice] final:', finished.trim());
         send(finished);
       }
     };
@@ -176,6 +197,7 @@ export class VoiceInputService {
       });
 
     recognition.onend = () => {
+      console.log('[voice] mic session ended', pending.trim() ? `(kept: "${pending.trim()}")` : '');
       if (pending.trim()) {
         send(pending);
         pending = '';
@@ -184,7 +206,7 @@ export class VoiceInputService {
         // Still this mic's turn (not stopped, no blocking error): keep listening.
         if (this.activeId === id && this.recognition === recognition) {
           try {
-            this.listen(id, onText);
+            this.listen(id, onText, true);
             return;
           } catch {
             /* fall through and turn the mic off */
@@ -193,6 +215,7 @@ export class VoiceInputService {
         if (this.recognition === recognition) {
           this.recognition = null;
           this.activeId = null;
+          this.status = '';
         }
       });
     };

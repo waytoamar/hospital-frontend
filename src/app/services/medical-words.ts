@@ -1,3 +1,5 @@
+import { fixMedicalWords } from './medical-vocab';
+
 // Fixes words that speech recognition often hears wrongly, and spoken punctuation.
 // Add the doctor's own words here: [what Chrome wrote, what it should be].
 
@@ -18,6 +20,16 @@ const CORRECTIONS: [RegExp, string][] = [
   [/\bnew ?monia\b/gi, 'pneumonia'],
   [/\bsinus ?itis\b/gi, 'sinusitis'],
   [/\bpedal o?edema\b/gi, 'pedal oedema'],
+
+  [/\bmont(?:are|air|er|ar)\b/gi, 'Montair'],
+  [/\b(?:yellow|jello|yello)[- ]?(?:ish|is)\b/gi, 'yellowish'], // "yellow ish", "yellow is"
+  [/\ba low[- ]?ish\b/gi, 'yellowish'], // "a low-ish"
+  [/\b(?:white|whit)[- ]?ish\b/gi, 'whitish'],
+  [/\bgreen[- ]?ish\b/gi, 'greenish'],
+  [/\bcoffee\b/gi, 'cough'],
+  [/\b(?:cuff|cuf|caugh|kof)\b/gi, 'cough'], // heard for "cough"
+  [/\bcup with\b/gi, 'cough with'],
+  [/\byellow(?:ies|ie|y|ys|ice)\b/gi, 'yellowish'], // "yellowies", "yellowy" // heard for "cough" (coffee is never dictated here)
 
   // ---- Short forms (said letter by letter) ----
   [/\bc ?o ?p ?d\b/gi, 'COPD'],
@@ -64,6 +76,7 @@ export function cleanDictation(text: string): string {
   for (const [pattern, replacement] of CORRECTIONS) {
     result = result.replace(pattern, replacement);
   }
+  result = fixMedicalWords(result);
   return result
     .replace(/[ \t]+([,.])/g, '$1') // no space before , and .
     .replace(/[ \t]{2,}/g, ' ')
