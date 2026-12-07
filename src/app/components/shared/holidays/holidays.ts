@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, booleanAttribute } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Holiday, HolidayService } from '../../../services/holiday';
@@ -19,7 +19,8 @@ export class Holidays implements OnInit {
   reason = '';
   readonly quickReasons = ['Festival holiday', 'Doctor is not available'];
 
-  open = false;
+  /** Open from the start (the doctor's "Closed days" page shows only this). */
+  @Input({ transform: booleanAttribute }) open = false;
   busy = false;
   message = '';
   error = '';

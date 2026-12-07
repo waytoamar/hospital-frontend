@@ -98,7 +98,7 @@ export class DashboardStore implements OnDestroy {
   }
 
   openStaff(): void {
-    this.router.navigate(['/staff']);
+    this.showView('staff');
   }
 
   // ===== Lists =====

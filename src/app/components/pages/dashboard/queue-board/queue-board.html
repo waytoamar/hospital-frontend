@@ -25,7 +25,9 @@
       <!-- The count shows even when the list is closed, so every box looks alike -->
       <div class="big">{{ panel.visits.length }}</div>
 
-      @if (isFolded(panel.key)) {
+      @if (isFolded(panel.key) && !panel.visits.length) {
+        <p class="empty">{{ panel.empty }}</p>
+      } @else if (isFolded(panel.key)) {
         <button type="button" class="open-list" (click)="toggleFolded(panel.key)">
           Show {{ panel.visits.length }} patient{{ panel.visits.length === 1 ? '' : 's' }} ▾
         </button>

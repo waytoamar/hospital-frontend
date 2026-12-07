@@ -1,92 +1,147 @@
+@if (!embedded) {
 <header class="topbar">
   <div class="brand">
-    <img class="logo-img sm" src="lungs.jpg" alt="" />
-    <div><b>Chest &amp; Allergy Clinic</b><small>Staff access</small></div>
+    <img src="lungs.jpg" alt="" />
+    <div>
+      <b>Chest &amp; Allergy Clinic</b>
+      <small>Doctor console</small>
+    </div>
   </div>
-  <div class="who">
-    <button class="ghost" (click)="back()">← Back to dashboard</button>
-  </div>
+  <button class="back" (click)="back()">← Back to dashboard</button>
 </header>
+}
 
-<main class="page narrow">
-  <div class="card">
-    <h2>Add a staff member</h2>
-    <small>
-      Each person gets their own 4-digit PIN. Tell them the PIN yourself. When someone
-      leaves, remove them and their access stops immediately.
-    </small>
+<main class="page">
+  <!-- Title and team size -->
+  <section class="hero">
+    <div>
+      @if (!embedded) {
+        <h1>Staff &amp; access</h1>
+      }
+      <p>Each person signs in with their own 4-digit PIN. Remove someone and their access stops at once.</p>
+    </div>
+    <div class="stats">
+      @for (role of roles; track role.key) {
+        <div class="stat" [attr.data-role]="role.key">
+          <span aria-hidden="true">{{ role.icon }}</span>
+          <b>{{ countOf(role.key) }}</b>
+          <small>{{ role.title }}</small>
+        </div>
+      }
+    </div>
+  </section>
 
-    <div class="row">
-      <label>
-        Name
+  @if (error) {
+    <p class="error banner">{{ error }}</p>
+  }
+
+  <div class="layout">
+    <!-- Add a person -->
+    <section class="card add">
+      <h2>Add a staff member</h2>
+      <p class="hint">Tell them the PIN yourself. They use it on the staff login screen.</p>
+
+      <label class="field">
+        <span>Name</span>
+        <input [(ngModel)]="newName" placeholder="e.g. Sudhakar" maxlength="60" autocomplete="off" />
+      </label>
+
+      <div class="field">
+        <span>Role</span>
+        <div class="role-pick" role="radiogroup" aria-label="Role">
+          @for (role of roles; track role.key) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="newRole === role.key"
+              [attr.data-role]="role.key"
+              [class.on]="newRole === role.key"
+              (click)="newRole = role.key"
+            >
+              <span aria-hidden="true">{{ role.icon }}</span>
+              {{ role.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <label class="field">
+        <span>4-digit PIN</span>
         <input
-          [(ngModel)]="newName"
-          placeholder="e.g. Sudhakar"
-          maxlength="60"
+          class="pin"
+          [ngModel]="newPin"
+          (ngModelChange)="newPin = digits($event)"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="• • • •"
           autocomplete="off"
         />
       </label>
-      <label>
-        Role
-        <select [(ngModel)]="newRole">
-          <option value="receptionist">Receptionist</option>
-          <option value="pharmacist">Pharmacist</option>
-          <option value="lab">Lab</option>
-        </select>
-      </label>
-    </div>
 
-    <label>
-      4-digit PIN
-      <input
-        [ngModel]="newPin"
-        (ngModelChange)="newPin = digits($event)"
-        inputmode="numeric"
-        maxlength="4"
-        placeholder="1234"
-        autocomplete="off"
-      />
-    </label>
+      @if (addError) {
+        <p class="error">{{ addError }}</p>
+      }
+      <button class="primary" (click)="add()" [disabled]="busy">
+        {{ busy ? 'Adding…' : '+ Add staff member' }}
+      </button>
+    </section>
 
-    <p class="error" *ngIf="addError">{{ addError }}</p>
-    <button class="btn" (click)="add()" [disabled]="busy">Add</button>
-  </div>
+    <!-- The team, by role -->
+    <section class="team">
+      @for (group of groups; track group.key) {
+        <div class="card group">
+          <div class="group-head">
+            <h2><span aria-hidden="true">{{ group.icon }}</span> {{ group.title }}</h2>
+            <span class="count">{{ group.people.length }}</span>
+          </div>
 
-  <p class="error" *ngIf="error">{{ error }}</p>
+          @for (person of group.people; track person._id) {
+            <div class="person" [class.editing]="editing === person._id">
+              <div class="avatar" [attr.data-role]="group.key">{{ initials(person.name) }}</div>
 
-  <div class="card" *ngFor="let group of groups">
-    <h2>{{ group.title }}</h2>
-    <p class="empty" *ngIf="!group.people.length">No one added yet</p>
+              <div class="who">
+                <b>{{ person.name }}</b>
+                <small>Added {{ person.createdAt | date: 'd MMM yyyy' }}</small>
+              </div>
 
-    <div class="hit" *ngFor="let person of group.people; trackBy: trackById">
-      <div class="hit-info">
-        <b>{{ person.name }}</b>
-        <small>Added {{ person.createdAt | date: 'd MMM yyyy' }}</small>
-
-        <div class="inline" *ngIf="editing === person._id">
-          <input [(ngModel)]="editName" placeholder="Name" maxlength="60" />
-          <input
-            [ngModel]="editPin"
-            (ngModelChange)="editPin = digits($event)"
-            inputmode="numeric"
-            maxlength="4"
-            placeholder="New PIN (optional)"
-            autocomplete="off"
-          />
+              @if (editing !== person._id) {
+                <div class="actions">
+                  <button class="soft" (click)="startEdit(person)">✎ Edit / PIN</button>
+                  <button class="danger" (click)="remove(person)">Remove</button>
+                </div>
+              } @else {
+                <div class="edit-box">
+                  <label class="field">
+                    <span>Name</span>
+                    <input [(ngModel)]="editName" maxlength="60" />
+                  </label>
+                  <label class="field">
+                    <span>New PIN (leave empty to keep)</span>
+                    <input
+                      class="pin"
+                      [ngModel]="editPin"
+                      (ngModelChange)="editPin = digits($event)"
+                      inputmode="numeric"
+                      maxlength="4"
+                      placeholder="• • • •"
+                      autocomplete="off"
+                    />
+                  </label>
+                  @if (editError) {
+                    <p class="error">{{ editError }}</p>
+                  }
+                  <div class="actions">
+                    <button class="primary sm" (click)="saveEdit(person)" [disabled]="busy">Save</button>
+                    <button class="soft" (click)="editing = ''">Cancel</button>
+                  </div>
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="empty">No one added yet</p>
+          }
         </div>
-        <p class="error" *ngIf="editing === person._id && editError">{{ editError }}</p>
-      </div>
-
-      <div class="person-actions">
-        <ng-container *ngIf="editing !== person._id">
-          <button class="ghost" (click)="startEdit(person)">Edit / New PIN</button>
-          <button class="ghost" (click)="remove(person)">Remove</button>
-        </ng-container>
-        <ng-container *ngIf="editing === person._id">
-          <button class="btn sm" (click)="saveEdit(person)" [disabled]="busy">Save</button>
-          <button class="ghost" (click)="editing = ''">Cancel</button>
-        </ng-container>
-      </div>
-    </div>
+      }
+    </section>
   </div>
 </main>

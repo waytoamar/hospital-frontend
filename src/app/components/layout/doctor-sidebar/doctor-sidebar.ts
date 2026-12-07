@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-export type DoctorMenuItem = 'board' | 'patients' | 'records' | 'holidays';
+export type DoctorMenuItem = 'board' | 'patients' | 'records' | 'holidays' | 'analytics' | 'staff';
 
 const COLLAPSED_KEY = 'doctorSideCollapsed';
 
@@ -30,6 +30,7 @@ export class DoctorSidebar {
     { key: 'patients', icon: '👥', label: 'Patients' },
     { key: 'records', icon: '📋', label: 'Records' },
     { key: 'holidays', icon: '📅', label: 'Closed days' },
+    { key: 'analytics', icon: '📊', label: 'Analytics' },
   ];
 
   /** Desktop: show icons only (remembered on this computer). */

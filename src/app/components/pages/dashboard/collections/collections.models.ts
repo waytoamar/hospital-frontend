@@ -19,6 +19,8 @@ export interface DaySummary {
   patients: number;
   notBilled: number;
   notBilledList?: NotBilled[];
+  /** Bills paid on this day for visits of an earlier day. */
+  billedEarlier?: number;
   split: number;
   feeChanges?: number;
   cash: MoneyCount;

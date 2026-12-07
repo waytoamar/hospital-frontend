@@ -19,7 +19,12 @@
         <div>
           <small>Patients</small>
           <b>{{ s.patients }}</b>
-          <em>{{ s.total.count }} billed</em>
+          <em>
+            {{ s.total.count }} billed
+            @if (s.billedEarlier) {
+              · {{ s.billedEarlier }} from an earlier day
+            }
+          </em>
         </div>
       </div>
       <div class="kpi">

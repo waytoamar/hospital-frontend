@@ -14,7 +14,9 @@
   <app-topbar (menu)="menuOpen = true"></app-topbar>
 
   <main class="page">
-    <app-toolbar></app-toolbar>
+    @if (store.activeView !== 'analytics' && store.activeView !== 'staff') {
+      <app-toolbar></app-toolbar>
+    }
 
     @switch (store.activeView) {
       @case ('board') {
@@ -31,7 +33,13 @@
         <app-records-list></app-records-list>
       }
       @case ('holidays') {
-        <app-holidays></app-holidays>
+        <app-holidays open></app-holidays>
+      }
+      @case ('analytics') {
+        <app-analytics embedded></app-analytics>
+      }
+      @case ('staff') {
+        <app-staff-manager embedded></app-staff-manager>
       }
     }
   </main>

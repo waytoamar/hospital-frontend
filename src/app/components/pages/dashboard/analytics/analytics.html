@@ -1,10 +1,14 @@
-<div class="page">
+<div class="page" [class.embedded]="embedded">
   <div class="page-head">
     <div>
-      <h1>Analytics</h1>
+      @if (!embedded) {
+        <h1>Analytics</h1>
+      }
       <p>Patients and collections for the chosen dates, from the clinic records.</p>
     </div>
-    <a class="outline-btn back-link" routerLink="/dashboard">← Back to dashboard</a>
+    @if (!embedded) {
+      <a class="outline-btn back-link" routerLink="/dashboard">← Back to dashboard</a>
+    }
   </div>
 
   <form class="controls card" (ngSubmit)="load()">

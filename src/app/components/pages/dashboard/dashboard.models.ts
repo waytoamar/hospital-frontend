@@ -1,7 +1,7 @@
 import { Visit } from '../../../services/visit';
 
 // Screens of the doctor dashboard (left menu)
-export type DashboardView = 'board' | 'patients' | 'records' | 'holidays';
+export type DashboardView = 'board' | 'patients' | 'records' | 'holidays' | 'analytics' | 'staff';
 
 // Board columns and the filter chips above them
 export type BoardFilter = 'all' | 'waiting' | 'consult' | 'lab' | 'followup' | 'done';

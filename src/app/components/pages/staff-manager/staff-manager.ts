@@ -1,23 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, booleanAttribute } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { StaffAdminService, StaffMember, StaffRole } from '../../../services/staff-admin';
 
-const ROLE_TITLES: Record<StaffRole, string> = {
-  receptionist: 'Receptionists',
-  pharmacist: 'Pharmacists',
-  lab: 'Lab assistants',
-};
+const ROLES: { key: StaffRole; label: string; title: string; icon: string }[] = [
+  { key: 'receptionist', label: 'Receptionist', title: 'Receptionists', icon: '🧾' },
+  { key: 'pharmacist', label: 'Pharmacist', title: 'Pharmacists', icon: '💊' },
+  { key: 'lab', label: 'Lab', title: 'Lab assistants', icon: '🧪' },
+];
 
 @Component({
   selector: 'app-staff-manager',
+  host: { '[class.embedded]': 'embedded' },
   standalone: true,
   imports: [CommonModule, FormsModule],
-  styleUrl: '../../shared/styles/staff-desk.css',
+  styleUrl: './staff-manager.css',
   templateUrl: './staff-manager.html',
 })
 export class StaffManager implements OnInit {
+  /** Shown inside the doctor dashboard (sidebar and top bar already there). */
+  @Input({ transform: booleanAttribute }) embedded = false;
+
   people: StaffMember[] = [];
 
   newName = '';
@@ -38,18 +42,31 @@ export class StaffManager implements OnInit {
     private router: Router,
   ) {}
 
-  get groups(): { title: string; people: StaffMember[] }[] {
-    return (Object.keys(ROLE_TITLES) as StaffRole[]).map((role) => ({
-      title: ROLE_TITLES[role],
-      people: this.people.filter((person) => person.role === role),
+  readonly roles = ROLES;
+
+  get groups(): { key: StaffRole; title: string; icon: string; people: StaffMember[] }[] {
+    return ROLES.map((role) => ({
+      key: role.key,
+      title: role.title,
+      icon: role.icon,
+      people: this.people.filter((person) => person.role === role.key),
     }));
+  }
+
+  countOf(role: StaffRole): number {
+    return this.people.filter((person) => person.role === role).length;
+  }
+
+  /** "Sudhakar Rao" -> "SR", "Lab" -> "LA" */
+  initials(name: string): string {
+    const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
+    return (words[0] || '?').slice(0, 2).toUpperCase();
   }
 
   ngOnInit(): void {
     this.load();
   }
-
-  trackById = (_: number, person: StaffMember) => person._id;
 
   digits(value: string): string {
     return String(value || '')

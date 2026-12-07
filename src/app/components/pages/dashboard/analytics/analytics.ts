@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, booleanAttribute } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -35,6 +35,9 @@ import {
   styleUrls: ['../dashboard-theme.css', './analytics.css'],
 })
 export class Analytics implements OnInit {
+  /** Shown inside the doctor dashboard (sidebar and top bar already there). */
+  @Input({ transform: booleanAttribute }) embedded = false;
+
   readonly box = CHART_BOX;
 
   from = '';

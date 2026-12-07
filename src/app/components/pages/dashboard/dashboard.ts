@@ -1,3 +1,5 @@
+import { Analytics } from './analytics/analytics';
+import { StaffManager } from '../staff-manager/staff-manager';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { DoctorSidebar } from '../../layout/doctor-sidebar/doctor-sidebar';
 import { Holidays } from '../../shared/holidays/holidays';
@@ -28,6 +30,8 @@ import { VisitForm } from './visit-form/visit-form';
     Holidays,
     PatientHistory,
     VisitForm,
+    Analytics,
+    StaffManager,
   ],
   providers: [DashboardStore],
   templateUrl: './dashboard.html',

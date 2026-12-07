@@ -7,6 +7,8 @@ const TITLES = {
   patients: 'Patients',
   records: 'Records',
   holidays: 'Clinic closed days',
+  analytics: 'Analytics',
+  staff: 'Staff & access',
 } as const;
 
 // Top bar: screen title, date, letterhead tick box, clock, now calling, doctor's initial.

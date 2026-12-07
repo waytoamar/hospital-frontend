@@ -23,14 +23,8 @@
       </button>
     }
 
-    <!-- Separate route, not a dashboard view: leaving the dashboard page. -->
-    <button title="Analytics" routerLink="/analytics" (click)="close.emit()">
-      <span class="icon">📊</span>
-      <span class="text">Analytics</span>
-    </button>
-
     <p class="label">Admin</p>
-    <button title="Manage staff" (click)="staff.emit()">
+    <button title="Manage staff" [class.active]="active === 'staff'" (click)="navigate.emit('staff')">
       <span class="icon">🧑‍⚕️</span>
       <span class="text">Staff</span>
     </button>

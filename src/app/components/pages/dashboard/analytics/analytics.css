@@ -285,3 +285,9 @@
     padding: 18px 14px 60px;
   }
 }
+
+/* Inside the doctor dashboard: the dashboard page already has the padding */
+.page.embedded {
+  max-width: none;
+  padding: 0 0 40px;
+}
