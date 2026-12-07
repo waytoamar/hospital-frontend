@@ -168,64 +168,13 @@
       </p>
     </div>
 
-    <section class="coll" *ngIf="summary as s">
-      <div
-        class="coll-head sec-toggle"
-        role="button"
-        tabindex="0"
-        [attr.aria-expanded]="!isClosed('money')"
-        (click)="toggle('money')"
-        (keydown.enter)="toggle('money')"
-      >
-        <h3><span class="arrow" [class.closed]="isClosed('money')">▾</span> Today's collection</h3>
-        <span>{{ s.date | date: 'dd MMM yyyy' }}</span>
-      </div>
-      <ng-container *ngIf="!isClosed('money')">
-      <div class="coll-grid">
-        <div class="coll-box">
-          <small>Patients</small>
-          <b>{{ s.patients }}</b>
-        </div>
-        <div class="coll-box">
-          <small>Cash</small>
-          <b>₹{{ s.cash.amount }}</b>
-          <em>{{ s.cash.count }} patients</em>
-        </div>
-        <div class="coll-box">
-          <small>UPI</small>
-          <b>₹{{ s.upi.amount }}</b>
-          <em>{{ s.upi.count }} patients</em>
-        </div>
-        <div class="coll-box total">
-          <small>Total</small>
-          <b>₹{{ s.total.amount }}</b>
-          <em>{{ s.total.count }} billed</em>
-        </div>
-      </div>
-      <div class="coll-services">
-        <span *ngFor="let item of feeItems">
-          {{ item.label }}: <b>{{ s.services[item.key]?.count || 0 }}</b> · ₹{{
-            s.services[item.key]?.amount || 0
-          }}
-        </span>
-        <span *ngIf="s.split">Split (cash + UPI): <b>{{ s.split }}</b></span>
-      </div>
-      <div class="coll-warn" *ngIf="s.notBilled">
-        ⚠ {{ s.notBilled }} patient(s) have no bill entered — tap a name to add the bill
-        <div class="nobill-list">
-          <button
-            type="button"
-            class="nobill"
-            *ngFor="let n of s.notBilledList || []"
-            (click)="openBill(n)"
-          >
-            <b>{{ n.patientName }}</b>
-            <small>{{ n.token }} · {{ n.patientId }} · {{ n.status }}</small>
-          </button>
-        </div>
-      </div>
-      </ng-container>
-    </section>
+    <app-reception-collection
+      *ngIf="summary"
+      [summary]="summary"
+      [closed]="isClosed('money')"
+      (toggle)="toggle('money')"
+      (openBill)="openBill($event)"
+    ></app-reception-collection>
 
     <!-- WhatsApp bookings for tomorrow and later -->
     <app-upcoming-bookings></app-upcoming-bookings>
@@ -261,7 +210,10 @@
         </ng-container>
         <ng-template #editing>
           <div class="inline">
-            <input [(ngModel)]="phoneEdit!.value" maxlength="10" inputmode="numeric" />
+            <div class="phone-field">
+              <span>+91</span>
+              <input appPhone [(ngModel)]="phoneEdit!.value" />
+            </div>
             <button class="btn sm" (click)="savePhone(p)">Save</button>
             <button class="ghost" (click)="phoneEdit = null">Cancel</button>
           </div>
@@ -288,25 +240,20 @@
       <div class="lookup-row" *ngIf="!editingId; else phoneOnly">
         <label
           >Phone number *
-          <input
-            [(ngModel)]="form.phone"
-            (ngModelChange)="onPhoneTyped()"
-            maxlength="10"
-            inputmode="numeric"
-            placeholder="10-digit mobile"
-          />
+          <div class="phone-field">
+            <span>+91</span>
+            <input appPhone [(ngModel)]="form.phone" (ngModelChange)="onPhoneTyped()" />
+          </div>
         </label>
         <button class="outline-btn" (click)="findPatient()">Find patient</button>
       </div>
       <ng-template #phoneOnly>
         <label
           >Phone number *
-          <input
-            [(ngModel)]="form.phone"
-            maxlength="10"
-            inputmode="numeric"
-            placeholder="10-digit mobile"
-          />
+          <div class="phone-field">
+            <span>+91</span>
+            <input appPhone [(ngModel)]="form.phone" />
+          </div>
         </label>
       </ng-template>
 

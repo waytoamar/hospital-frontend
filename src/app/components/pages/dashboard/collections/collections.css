@@ -1,115 +1,380 @@
+/* Doctor's collections: day totals, cash/UPI share, money by service, alerts. */
 .card {
   margin: 16px 0;
-  padding: 14px 16px;
+  padding: 20px;
   border: 1px solid #e3e8ee;
-  border-radius: 14px;
+  border-radius: 18px;
   background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
+/* ---- Title ---- */
 .head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .head h3 {
   margin: 0;
-  font-size: 15px;
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-/* ---- Four total boxes ---- */
-.totals {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+.sub {
+  margin: 2px 0 0;
+  color: #64748b;
+  font-size: 13px;
 }
 
-.box {
+.date-pick {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid #e3e8ee;
-  border-radius: 12px;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.date-pick input {
+  padding: 8px 10px;
+  border: 1px solid #d6dee6;
+  border-radius: 10px;
   background: #f8fafc;
-}
-
-.box small {
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.box b {
-  font-size: 22px;
-}
-
-.box em {
-  color: #64748b;
-  font-size: 12px;
-  font-style: normal;
-}
-
-.box.total {
-  border-color: #9ad6b0;
-  background: #e3f6ea;
-}
-
-.services {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 12px;
-  color: #475569;
-  font-size: 13px;
-}
-
-.warn {
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border: 1px solid #f0c4be;
-  border-radius: 10px;
-  background: #fff5f4;
-  color: #b42318;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* ---- Bill changes by reception (doctor only) ---- */
-.changes {
-  margin-top: 10px;
-}
-
-.changes > button {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #f1d27a;
-  border-radius: 10px;
-  background: #fff8e1;
-  color: #7a5200;
+  color: #0f172a;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+  text-transform: none;
+}
+
+.date-pick input:focus {
+  outline: none;
+  border-color: var(--primary, #1f7a4d);
+  box-shadow: 0 0 0 3px var(--primary-soft, #e6f4ec);
+}
+
+/* ---- Four numbers ---- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e8edf2;
+  border-radius: 14px;
+  background: #fbfcfd;
+}
+
+.kpi > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kpi small {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi b {
+  color: #0f172a;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi em {
+  overflow: hidden;
+  color: #64748b;
+  font-size: 12px;
+  font-style: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kpi-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #eef2f6;
+  font-size: 18px;
+}
+
+.kpi-icon.patients {
+  background: #eef2ff;
+}
+
+.kpi-icon.cash {
+  background: #ecfdf3;
+}
+
+.kpi-icon.upi {
+  background: #f0f9ff;
+}
+
+.kpi.total {
+  border: none;
+  background: linear-gradient(135deg, var(--primary, #1f7a4d), #145a38);
+}
+
+.kpi.total small,
+.kpi.total em {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.kpi.total b {
+  color: #fff;
+}
+
+.kpi.total .kpi-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-weight: 800;
+}
+
+/* ---- Cash / UPI share ---- */
+.split {
+  margin-top: 14px;
+}
+
+.split-bar {
+  display: flex;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: #eef2f6;
+}
+
+.split-bar .cash {
+  background: #22a06b;
+}
+
+.split-bar .upi {
+  background: #3b82f6;
+}
+
+.split-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.dot.cash {
+  background: #22a06b;
+}
+
+.dot.upi {
+  background: #3b82f6;
+}
+
+/* ---- By service ---- */
+.section-title {
+  margin: 20px 0 8px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.services {
+  overflow: hidden;
+  border: 1px solid #e8edf2;
+  border-radius: 14px;
+}
+
+.service {
+  display: grid;
+  grid-template-columns: 32px 1fr 48px minmax(80px, 2fr) 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+
+.service + .service {
+  border-top: 1px solid #eef2f6;
+}
+
+.service.empty {
+  color: #64748b;
+}
+
+.svc-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  font-size: 15px;
+}
+
+.service.empty .svc-icon {
+  opacity: 0.75;
+}
+
+.hint {
+  margin-left: 8px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.svc-name {
+  font-weight: 700;
+}
+
+.svc-count {
+  justify-self: center;
+  min-width: 32px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.svc-bar {
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+.svc-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary, #1f7a4d);
+}
+
+.svc-amount {
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Alerts ---- */
+.alert {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.alert.warn {
+  border: 1px solid #f6d3b4;
+  background: #fff8f1;
+  color: #9a3412;
+}
+
+.alert.info {
+  border: 1px solid #f1d27a;
+  background: #fffbeb;
+  color: #7a5200;
+}
+
+.alert-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
+.toggle-text {
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 12px;
+  border: 1px solid #f6d3b4;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+}
+
+.people small {
+  color: #8a6a55;
+  font-size: 11px;
+}
+
+/* ---- Bill changes by reception (doctor only) ---- */
 .change-list {
   display: grid;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .change {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   padding: 10px 12px;
-  border: 1px solid #e3e8ee;
+  border: 1px solid #efe3bf;
   border-radius: 10px;
   background: #fff;
+  color: #0f172a;
 }
 
 .change-top {
@@ -126,6 +391,11 @@
 
 .amount {
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount s {
+  color: #94a3b8;
 }
 
 .kind {
@@ -151,32 +421,32 @@
   color: #0f7a3d;
 }
 
-@media (max-width: 720px) {
-  .totals {
+/* ---- Phones / small windows ---- */
+@media (max-width: 860px) {
+  .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Names of patients with no bill */
-.nobill-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
+@media (max-width: 520px) {
+  .card {
+    padding: 14px;
+  }
 
-.nobill-list li {
-  display: flex;
-  flex-direction: column;
-  padding: 6px 10px;
-  border: 1px solid #f3c58f;
-  border-radius: 10px;
-  background: #fff;
-}
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-.nobill-list small {
-  color: #7a6a55;
-  font-size: 11px;
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .service {
+    grid-template-columns: 28px 1fr 40px 80px;
+  }
+
+  .svc-bar {
+    display: none;
+  }
 }

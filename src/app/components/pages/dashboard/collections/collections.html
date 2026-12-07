@@ -1,48 +1,98 @@
 @if (summary; as s) {
   <section class="card">
-    <div class="head">
-      <h3>Collections</h3>
-      <input type="date" [(ngModel)]="date" (change)="load()" />
+    <!-- Title and day -->
+    <header class="head">
+      <div>
+        <h3>Collections</h3>
+        <p class="sub">{{ date | date: 'EEEE, d MMMM y' }}</p>
+      </div>
+      <label class="date-pick">
+        <span>Day</span>
+        <input type="date" [(ngModel)]="date" (change)="load()" />
+      </label>
+    </header>
+
+    <!-- Four numbers -->
+    <div class="kpis">
+      <div class="kpi">
+        <span class="kpi-icon patients" aria-hidden="true">👥</span>
+        <div>
+          <small>Patients</small>
+          <b>{{ s.patients }}</b>
+          <em>{{ s.total.count }} billed</em>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon cash" aria-hidden="true">💵</span>
+        <div>
+          <small>Cash</small>
+          <b>₹{{ rupees(s.cash.amount) }}</b>
+          <em>{{ s.cash.count }} patient{{ s.cash.count === 1 ? '' : 's' }}</em>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon upi" aria-hidden="true">📱</span>
+        <div>
+          <small>UPI</small>
+          <b>₹{{ rupees(s.upi.amount) }}</b>
+          <em>{{ s.upi.count }} patient{{ s.upi.count === 1 ? '' : 's' }}</em>
+        </div>
+      </div>
+      <div class="kpi total">
+        <span class="kpi-icon" aria-hidden="true">₹</span>
+        <div>
+          <small>Total collection</small>
+          <b>₹{{ rupees(s.total.amount) }}</b>
+          @if (s.split) {
+            <em>{{ s.split }} paid part cash, part UPI</em>
+          } @else {
+            <em>cash + UPI</em>
+          }
+        </div>
+      </div>
     </div>
 
-    <div class="totals">
-      <div class="box">
-        <small>Patients</small>
-        <b>{{ s.patients }}</b>
+    <!-- Cash / UPI share -->
+    @if (s.total.amount) {
+      <div class="split">
+        <div class="split-bar" role="img" [attr.aria-label]="'Cash ' + share(s.cash.amount, s.total.amount) + '%, UPI ' + share(s.upi.amount, s.total.amount) + '%'">
+          <span class="cash" [style.width.%]="share(s.cash.amount, s.total.amount)"></span>
+          <span class="upi" [style.width.%]="share(s.upi.amount, s.total.amount)"></span>
+        </div>
+        <div class="split-legend">
+          <span><i class="dot cash"></i>Cash {{ share(s.cash.amount, s.total.amount) }}%</span>
+          <span><i class="dot upi"></i>UPI {{ share(s.upi.amount, s.total.amount) }}%</span>
+        </div>
       </div>
-      <div class="box">
-        <small>Cash</small>
-        <b>₹{{ s.cash.amount }}</b>
-        <em>{{ s.cash.count }} patients</em>
-      </div>
-      <div class="box">
-        <small>UPI</small>
-        <b>₹{{ s.upi.amount }}</b>
-        <em>{{ s.upi.count }} patients</em>
-      </div>
-      <div class="box total">
-        <small>Total</small>
-        <b>₹{{ s.total.amount }}</b>
-        <em>{{ s.total.count }} billed</em>
-      </div>
-    </div>
+    }
 
+    <!-- By service -->
+    <h4 class="section-title">
+      By service
+      <span class="hint">Bills are entered at Reception (patient → ✎ Edit → Billing)</span>
+    </h4>
     <div class="services">
       @for (item of services; track item.key) {
-        <span>
-          {{ item.label }}: <b>{{ s.services[item.key]?.count || 0 }}</b> ·
-          ₹{{ s.services[item.key]?.amount || 0 }}
-        </span>
-      }
-      @if (s.split) {
-        <span>Split (cash + UPI): <b>{{ s.split }}</b></span>
+        <div class="service" [class.empty]="!(s.services[item.key]?.count)">
+          <span class="svc-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span class="svc-name">{{ item.label }}</span>
+          <span class="svc-count">{{ s.services[item.key]?.count || 0 }}</span>
+          <span class="svc-bar">
+            <span [style.width.%]="share(s.services[item.key]?.amount || 0, s.total.amount)"></span>
+          </span>
+          <span class="svc-amount">₹{{ rupees(s.services[item.key]?.amount || 0) }}</span>
+        </div>
       }
     </div>
 
+    <!-- Patients with no bill -->
     @if (s.notBilled) {
-      <div class="warn">
-        ⚠ {{ s.notBilled }} patient(s) have no bill entered
-        <ul class="nobill-list">
+      <div class="alert warn">
+        <div class="alert-head">
+          <span aria-hidden="true">⚠</span>
+          <b>{{ s.notBilled }} patient{{ s.notBilled === 1 ? '' : 's' }} without a bill</b>
+        </div>
+        <ul class="people">
           @for (n of s.notBilledList || []; track n.visitId) {
             <li>
               <b>{{ n.patientName }}</b>
@@ -53,10 +103,13 @@
       </div>
     }
 
+    <!-- Bill changes made by reception -->
     @if (s.feeChanges) {
-      <div class="changes">
-        <button type="button" (click)="showChanges = !showChanges">
-          🕵 {{ s.feeChanges }} bill change(s) by reception · {{ showChanges ? 'hide' : 'view' }}
+      <div class="alert info">
+        <button type="button" class="alert-head toggle" (click)="showChanges = !showChanges">
+          <span aria-hidden="true">🕵</span>
+          <b>{{ s.feeChanges }} bill change{{ s.feeChanges === 1 ? '' : 's' }} by reception</b>
+          <span class="toggle-text">{{ showChanges ? 'Hide' : 'View' }}</span>
         </button>
 
         @if (showChanges) {
@@ -71,7 +124,9 @@
                   </small>
                   <span class="kind" [attr.data-kind]="c.kind">{{ c.kind }}</span>
                 </div>
-                <div class="amount">₹{{ c.beforeTotal }} → <b>₹{{ c.afterTotal }}</b></div>
+                <div class="amount">
+                  <s>₹{{ rupees(c.beforeTotal) }}</s> → <b>₹{{ rupees(c.afterTotal) }}</b>
+                </div>
                 @if (itemDiff(c)) {
                   <small>{{ itemDiff(c) }}</small>
                 }

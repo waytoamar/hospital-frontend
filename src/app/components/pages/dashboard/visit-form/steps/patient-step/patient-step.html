@@ -9,7 +9,10 @@
 
   <label>
     Phone number *
-    <input [(ngModel)]="form.phone" maxlength="10" placeholder="10-digit mobile" />
+    <div class="phone-field">
+      <span>+91</span>
+      <input appPhone [(ngModel)]="form.phone" />
+    </div>
   </label>
 
   <button class="outline-btn find" (click)="findPatient()">Find patient</button>

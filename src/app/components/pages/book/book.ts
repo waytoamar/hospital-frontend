@@ -1,3 +1,4 @@
+import { PhoneInput } from '../../shared/phone-input/phone-input';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -62,7 +63,7 @@ function dayLabel(day: string, offset: number): string {
 @Component({
   selector: 'app-book',
   standalone: true,
-  imports: [FormsModule, RouterLink, SiteLayout],
+  imports: [FormsModule, RouterLink, SiteLayout, PhoneInput],
   templateUrl: './book.html',
   styleUrls: ['../../shared/styles/site.css', './book.css'],
 })

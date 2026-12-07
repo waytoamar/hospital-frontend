@@ -22,12 +22,22 @@ export class Collections implements OnInit {
   date = new Date().toLocaleDateString('en-CA');
 
   readonly services = [
-    { key: 'consultation', label: 'Consultation' },
-    { key: 'rbs', label: 'RBS' },
-    { key: 'ecg', label: 'ECG' },
-    { key: 'xray', label: 'X-ray' },
-    { key: 'daycare', label: 'Daycare' },
+    { key: 'consultation', label: 'Consultation', icon: '🩺' },
+    { key: 'rbs', label: 'RBS', icon: '🩸' },
+    { key: 'ecg', label: 'ECG', icon: '💓' },
+    { key: 'xray', label: 'X-ray', icon: '🩻' },
+    { key: 'daycare', label: 'Daycare', icon: '🛏️' },
   ];
+
+  /** 12400 -> "12,400" (Indian grouping: 1,24,000). */
+  rupees(amount: number): string {
+    return Number(amount || 0).toLocaleString('en-IN');
+  }
+
+  /** Part of the total as a whole percentage (0 when there is no total). */
+  share(part: number, total: number): number {
+    return total ? Math.round(((part || 0) / total) * 100) : 0;
+  }
 
   private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);

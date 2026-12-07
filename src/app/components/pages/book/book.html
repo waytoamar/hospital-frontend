@@ -107,15 +107,15 @@
           </div>
           <label>
             Mobile number
-            <input
-              type="tel"
-              inputmode="numeric"
-              maxlength="10"
-              [(ngModel)]="phone"
-              [ngModelOptions]="{ standalone: true }"
-              placeholder="10-digit mobile number"
-              autocomplete="tel"
-            />
+            <div class="phone-field">
+              <span>+91</span>
+              <input
+                appPhone
+                [(ngModel)]="phone"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="10-digit mobile number"
+              />
+            </div>
           </label>
           <label>
             Problem (optional)

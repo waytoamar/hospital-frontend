@@ -18,15 +18,18 @@
           <span class="arrow" [class.closed]="isFolded(panel.key)">▾</span>
           <i></i>
           {{ panel.label }}
-          @if (isFolded(panel.key)) {
-            <b class="folded-count">{{ panel.visits.length }}</b>
-          }
         </span>
         <em>{{ isFolded(panel.key) ? 'click to open' : panel.note }}</em>
       </div>
 
-      @if (!isFolded(panel.key)) {
-        <div class="big">{{ panel.visits.length }}</div>
+      <!-- The count shows even when the list is closed, so every box looks alike -->
+      <div class="big">{{ panel.visits.length }}</div>
+
+      @if (isFolded(panel.key)) {
+        <button type="button" class="open-list" (click)="toggleFolded(panel.key)">
+          Show {{ panel.visits.length }} patient{{ panel.visits.length === 1 ? '' : 's' }} ▾
+        </button>
+      } @else {
 
         <div class="rows" [class.scroll]="showAll || isExpanded(panel.key)">
           @for (visit of rows(panel); track visit._id ?? $index) {

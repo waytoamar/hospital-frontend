@@ -1,0 +1,109 @@
+<section class="card">
+  <div
+    class="head"
+    role="button"
+    tabindex="0"
+    [attr.aria-expanded]="!closed"
+    (click)="toggle.emit()"
+    (keydown.enter)="toggle.emit()"
+  >
+    <div>
+      <h3><span class="arrow" [class.closed]="closed">▾</span> Today's collection</h3>
+      <p class="sub">{{ summary.date | date: 'EEEE, d MMMM y' }}</p>
+    </div>
+    @if (closed) {
+      <span class="head-total">₹{{ rupees(summary.total.amount) }}</span>
+    }
+  </div>
+
+  @if (!closed) {
+    <!-- Four numbers -->
+    <div class="kpis">
+      <div class="kpi">
+        <span class="kpi-icon patients" aria-hidden="true">👥</span>
+        <div>
+          <small>Patients</small>
+          <b>{{ summary.patients }}</b>
+          <em>{{ summary.total.count }} billed</em>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon cash" aria-hidden="true">💵</span>
+        <div>
+          <small>Cash</small>
+          <b>₹{{ rupees(summary.cash.amount) }}</b>
+          <em>{{ summary.cash.count }} patient{{ summary.cash.count === 1 ? '' : 's' }}</em>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon upi" aria-hidden="true">📱</span>
+        <div>
+          <small>UPI</small>
+          <b>₹{{ rupees(summary.upi.amount) }}</b>
+          <em>{{ summary.upi.count }} patient{{ summary.upi.count === 1 ? '' : 's' }}</em>
+        </div>
+      </div>
+      <div class="kpi total">
+        <span class="kpi-icon" aria-hidden="true">₹</span>
+        <div>
+          <small>Total collection</small>
+          <b>₹{{ rupees(summary.total.amount) }}</b>
+          @if (summary.split) {
+            <em>{{ summary.split }} paid part cash, part UPI</em>
+          } @else {
+            <em>cash + UPI</em>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Cash / UPI share -->
+    @if (summary.total.amount) {
+      <div class="split">
+        <div class="split-bar">
+          <span class="cash" [style.width.%]="share(summary.cash.amount, summary.total.amount)"></span>
+          <span class="upi" [style.width.%]="share(summary.upi.amount, summary.total.amount)"></span>
+        </div>
+        <div class="split-legend">
+          <span><i class="dot cash"></i>Cash {{ share(summary.cash.amount, summary.total.amount) }}%</span>
+          <span><i class="dot upi"></i>UPI {{ share(summary.upi.amount, summary.total.amount) }}%</span>
+        </div>
+      </div>
+    }
+
+    <!-- By service -->
+    <h4 class="section-title">By service</h4>
+    <div class="services">
+      @for (item of services; track item.key) {
+        <div class="service" [class.empty]="!summary.services[item.key]?.count">
+          <span class="svc-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span class="svc-name">{{ item.label }}</span>
+          <span class="svc-count">{{ summary.services[item.key]?.count || 0 }}</span>
+          <span class="svc-bar">
+            <span [style.width.%]="share(summary.services[item.key]?.amount || 0, summary.total.amount)"></span>
+          </span>
+          <span class="svc-amount">₹{{ rupees(summary.services[item.key]?.amount || 0) }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Patients with no bill: tap one to add the bill -->
+    @if (summary.notBilled) {
+      <div class="alert">
+        <div class="alert-head">
+          <span aria-hidden="true">⚠</span>
+          <b>{{ summary.notBilled }} patient{{ summary.notBilled === 1 ? '' : 's' }} without a bill</b>
+          <small>tap a name to add the bill</small>
+        </div>
+        <div class="people">
+          @for (n of summary.notBilledList || []; track n.visitId) {
+            <button type="button" (click)="openBill.emit(n)">
+              <b>{{ n.patientName }}</b>
+              <small>{{ n.token }} · {{ n.patientId }} · {{ n.status }}</small>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

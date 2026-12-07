@@ -1,3 +1,4 @@
+import { PhoneInput } from '../../shared/phone-input/phone-input';
 import { API_BASE } from '../../../services/api';
 import { Holidays } from '../../shared/holidays/holidays';
 import { UpcomingBookings } from '../../shared/upcoming-bookings/upcoming-bookings';
@@ -22,33 +23,10 @@ interface FollowUpHit {
 }
 
 type BoardView = 'waiting' | 'consult' | 'done' | 'lab' | 'followup';
+import { ReceptionCollection } from './reception-collection/reception-collection';
+import { NotBilled, Summary } from './reception-collection/collection.models';
+
 const BOARD_VIEWS: BoardView[] = ['waiting', 'consult', 'done', 'lab', 'followup'];
-
-interface Money {
-  count: number;
-  amount: number;
-}
-
-/** A patient of the day with no bill yet (from /api/reception/summary). */
-interface NotBilled {
-  visitId: string;
-  patientName: string;
-  patientId: string;
-  token: string;
-  status: string;
-}
-
-interface Summary {
-  date: string;
-  patients: number;
-  notBilled: number;
-  notBilledList?: NotBilled[];
-  split: number;
-  cash: Money;
-  upi: Money;
-  total: Money;
-  services: Record<string, Money>;
-}
 
 interface Column {
   label: string;
@@ -99,7 +77,7 @@ const emptyForm = (): VisitForm => ({
 @Component({
   selector: 'app-reception',
   standalone: true,
-  imports: [CommonModule, FormsModule, Holidays, UpcomingBookings],
+  imports: [CommonModule, FormsModule, Holidays, UpcomingBookings, ReceptionCollection, PhoneInput],
   styleUrls: ['../../shared/styles/staff-desk.css', './reception.css'],
   templateUrl: './reception.html',
 })

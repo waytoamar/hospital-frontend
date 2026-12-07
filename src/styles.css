@@ -19,3 +19,31 @@ select,
 textarea {
   font-family: inherit;
 }
+
+/* Mobile number box with "+91" in front (used with the appPhone input) */
+.phone-field {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.phone-field > span {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid #d3dcd7;
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  background: #f1f5f3;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.phone-field > input {
+  flex: 1;
+  min-width: 0;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}

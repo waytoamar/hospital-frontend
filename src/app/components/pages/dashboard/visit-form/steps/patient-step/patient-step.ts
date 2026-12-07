@@ -1,3 +1,4 @@
+import { PhoneInput } from '../../../../../shared/phone-input/phone-input';
 import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DashboardStore } from '../../../dashboard.store';
@@ -7,7 +8,7 @@ import { VisitFormData } from '../../visit-form.model';
 @Component({
   selector: 'app-patient-step',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, PhoneInput],
   templateUrl: './patient-step.html',
   styleUrls: ['../form-fields.css', './patient-step.css'],
 })
