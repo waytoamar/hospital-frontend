@@ -439,7 +439,7 @@ export class DashboardStore implements OnDestroy {
           this.sendPrescriptionOnWhatsApp(updated);
         }
       },
-      error: () => alert('Status could not be updated.'),
+      error: (err) => alert(err?.error?.message || 'Status could not be updated.'),
     });
   }
 

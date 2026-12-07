@@ -27,7 +27,7 @@
           <em>
             {{ summary.total.count }} billed
             @if (summary.billedEarlier) {
-              · {{ summary.billedEarlier }} from an earlier day
+              · {{ summary.billedEarlier }} not in today's list
             }
           </em>
         </div>
@@ -97,14 +97,17 @@
       <div class="alert earlier">
         <div class="alert-head">
           <span aria-hidden="true">🗓</span>
-          <b>Paid today for an earlier visit</b>
-          <small>included in today's collection, not in today's patients</small>
+          <b>Paid today, not in today's patients</b>
+          <small>their money is in today's collection</small>
         </div>
         <ul class="earlier-list">
           @for (e of summary.billedEarlierList; track e.visitId) {
             <li>
               <b>{{ e.patientName }}</b>
-              <small>{{ e.patientId }} · visited {{ e.visitDay | date: 'd MMM' }}</small>
+              <small>
+                {{ e.patientId }} ·
+                visited {{ e.visitDay | date: 'd MMM' }}
+              </small>
               <span>₹{{ rupees(e.amount) }}</span>
             </li>
           }
