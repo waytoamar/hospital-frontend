@@ -1,23 +1,32 @@
 <div class="page-head">
   <div>
-    <h1>Visit records</h1>
-    <p>Compact view of every saved consultation.</p>
+    <h1>Visit records <span class="total">{{ visits.length.toLocaleString('en-IN') }}</span></h1>
+    <p>Every saved consultation. Filter by dates, print or edit a visit.</p>
   </div>
   <button class="outline-btn" (click)="exportToExcel()">⇩ Export Excel</button>
 </div>
 
-<div class="filters">
-  <label>
-    From
-    <input type="date" [(ngModel)]="from" />
-  </label>
-  <label>
-    To
-    <input type="date" [(ngModel)]="to" />
-  </label>
-  @if (from || to) {
-    <button class="text-btn" (click)="clearDates()">Clear dates</button>
-  }
+<!-- Date filter -->
+<div class="filter-bar">
+  <div class="quick">
+    <button [class.on]="quick === 'all'" (click)="setQuick('all')">All</button>
+    <button [class.on]="quick === 'today'" (click)="setQuick('today')">Today</button>
+    <button [class.on]="quick === 'week'" (click)="setQuick('week')">Last 7 days</button>
+    <button [class.on]="quick === 'month'" (click)="setQuick('month')">This month</button>
+  </div>
+  <div class="dates">
+    <label>
+      From
+      <input type="date" [(ngModel)]="from" (ngModelChange)="datesTyped()" />
+    </label>
+    <label>
+      To
+      <input type="date" [(ngModel)]="to" (ngModelChange)="datesTyped()" />
+    </label>
+    @if (from || to) {
+      <button class="text-btn" (click)="clearDates()">Clear</button>
+    }
+  </div>
 </div>
 
 <section class="table-panel">
@@ -31,30 +40,43 @@
           <th>Disease / diagnosis</th>
           <th>Status</th>
           <th>Follow-up</th>
-          <th>Actions</th>
+          <th class="right">Actions</th>
         </tr>
       </thead>
 
       <tbody>
-        @for (visit of visits; track visit._id ?? $index) {
+        @for (visit of pageRows; track visit._id ?? $index) {
           <tr>
-            <td class="nowrap">{{ visit.visitDate | date: 'dd MMM yyyy' }}</td>
+            <td class="nowrap">
+              <b class="date">{{ visit.visitDate | date: 'd MMM' }}</b>
+              <small>{{ visit.visitDate | date: 'y' }}</small>
+            </td>
             <td class="name-cell">
               <button class="patient-link" (click)="store.openPatient(visit)">{{ visit.patientName }}</button>
               <small>{{ visit.patientId || 'No ID' }}</small>
             </td>
-            <td class="nowrap">{{ visit.phone }}</td>
-            <td>
-              {{ visit.disease || '-' }}
-              <small>{{ visit.diagnosis || 'No diagnosis' }}</small>
+            <td class="nowrap phone">{{ visit.phone }}</td>
+            <td class="diagnosis">
+              <span [title]="visit.disease || ''">{{ visit.disease || '—' }}</span>
+              @if (visit.diagnosis) {
+                <small>{{ visit.diagnosis }}</small>
+              }
             </td>
-            <td><span class="status">{{ visit.status }}</span></td>
-            <td>{{ (visit.followUpDate | date: 'dd MMM yyyy') || '-' }}</td>
+            <td>
+              <span class="status" [attr.data-tone]="statusTone(visit.status)">{{ visit.status }}</span>
+            </td>
+            <td class="nowrap">
+              @if (visit.followUpDate) {
+                <span class="follow">📅 {{ visit.followUpDate | date: 'd MMM y' }}</span>
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
             <td>
               <div class="row-actions">
-                <button title="Edit" (click)="store.editVisit(visit)">✎</button>
-                <button title="Print" (click)="store.print(visit)">▤</button>
-                <button class="danger" title="Delete" (click)="store.deleteVisit(visit)">⌫</button>
+                <button title="Edit visit" (click)="store.editVisit(visit)">✎</button>
+                <button title="Print" (click)="store.print(visit)">🖨</button>
+                <button class="danger" title="Delete visit" (click)="store.deleteVisit(visit)">🗑</button>
               </div>
             </td>
           </tr>
@@ -66,4 +88,12 @@
   @if (!visits.length) {
     <div class="empty-state">No matching visits found.</div>
   }
+
+  <app-pager
+    [total]="visits.length"
+    [page]="page"
+    [pageSize]="pageSize"
+    label="visits"
+    (pageChange)="page = $event"
+  ></app-pager>
 </section>

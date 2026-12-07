@@ -90,6 +90,26 @@
       }
     </div>
 
+    <!-- Paid on this day for a visit of an earlier day (why "billed" can be more) -->
+    @if (s.billedEarlierList?.length) {
+      <div class="alert earlier">
+        <div class="alert-head">
+          <span aria-hidden="true">🗓</span>
+          <b>Paid today for an earlier visit</b>
+          <small>included in today's collection, not in today's patients</small>
+        </div>
+        <ul class="earlier-list">
+          @for (e of s.billedEarlierList; track e.visitId) {
+            <li>
+              <b>{{ e.patientName }}</b>
+              <small>{{ e.patientId }} · visited {{ e.visitDay | date: 'd MMM' }}</small>
+              <span>₹{{ rupees(e.amount) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
     <!-- Patients with no bill -->
     @if (s.notBilled) {
       <div class="alert warn">

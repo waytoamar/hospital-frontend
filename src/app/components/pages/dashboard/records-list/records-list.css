@@ -1,45 +1,139 @@
-.filters {
+.total {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft, #e6f4ec);
+  color: var(--primary, #1f7a4d);
+  font-size: 14px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+/* ---- Date filter ---- */
+.filter-bar {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: flex-end;
   gap: 12px;
   margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
 }
 
-.filters label {
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quick button.on {
+  border-color: var(--primary, #1f7a4d);
+  background: var(--primary, #1f7a4d);
+  color: #fff;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.dates label {
   display: flex;
   flex-direction: column;
   gap: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.filters input {
-  padding: 8px 10px;
+.dates input {
+  padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: #f8fafc;
   font-family: inherit;
   font-size: 13px;
 }
 
-.status {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* Dates and phone stay on one line */
+/* ---- Table cells ---- */
 .nowrap {
   white-space: nowrap;
 }
 
 .name-cell {
   min-width: 150px;
+}
+
+.date {
+  font-size: 14px;
+}
+
+.phone {
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnosis {
+  max-width: 380px;
+}
+
+.diagnosis span,
+.diagnosis small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.right {
+  text-align: right;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.follow {
+  color: #0369a1;
+  font-weight: 600;
+}
+
+/* Status pills, one colour each */
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2f6;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status[data-tone='done'] { background: #dcfce7; color: #15803d; }
+.status[data-tone='waiting'] { background: #fef3c7; color: #b45309; }
+.status[data-tone='consult'] { background: #fee2e2; color: #b91c1c; }
+.status[data-tone='lab'] { background: #ede9fe; color: #6d28d9; }
+.status[data-tone='noshow'] { background: #f1f5f9; color: #64748b; }
+
+.row-actions {
+  justify-content: flex-end;
 }

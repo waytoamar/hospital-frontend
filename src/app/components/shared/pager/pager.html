@@ -1,0 +1,16 @@
+@if (total) {
+  <div class="pager">
+    <span class="info">
+      Showing <b>{{ count(from) }}–{{ count(to) }}</b> of <b>{{ count(total) }}</b> {{ label }}
+    </span>
+    @if (pages > 1) {
+      <div class="controls">
+        <button type="button" [disabled]="page <= 1" (click)="go(1)" title="First page">«</button>
+        <button type="button" [disabled]="page <= 1" (click)="go(page - 1)">‹ Prev</button>
+        <span class="where">{{ page }} / {{ pages }}</span>
+        <button type="button" [disabled]="page >= pages" (click)="go(page + 1)">Next ›</button>
+        <button type="button" [disabled]="page >= pages" (click)="go(pages)" title="Last page">»</button>
+      </div>
+    }
+  </div>
+}

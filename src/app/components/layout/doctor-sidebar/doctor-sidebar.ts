@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 export type DoctorMenuItem = 'board' | 'patients' | 'records' | 'holidays' | 'analytics' | 'staff';
 
@@ -9,7 +8,7 @@ const COLLAPSED_KEY = 'doctorSideCollapsed';
 @Component({
   selector: 'app-doctor-sidebar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './doctor-sidebar.html',
   styleUrl: './doctor-sidebar.css',
 })

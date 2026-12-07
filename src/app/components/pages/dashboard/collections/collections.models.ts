@@ -21,6 +21,7 @@ export interface DaySummary {
   notBilledList?: NotBilled[];
   /** Bills paid on this day for visits of an earlier day. */
   billedEarlier?: number;
+  billedEarlierList?: PaidEarlierVisit[];
   split: number;
   feeChanges?: number;
   cash: MoneyCount;
@@ -45,4 +46,14 @@ export interface FeeChange {
   beforeUpi: number;
   afterCash: number;
   afterUpi: number;
+}
+
+/** A patient of an earlier day who paid on this day. */
+export interface PaidEarlierVisit {
+  visitId: string;
+  patientName: string;
+  patientId: string;
+  token: string;
+  visitDay: string;
+  amount: number;
 }

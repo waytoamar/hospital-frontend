@@ -450,3 +450,60 @@
     display: none;
   }
 }
+
+/* Paid today for a visit of an earlier day */
+.alert.earlier {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #c7d7fe;
+  border-radius: 14px;
+  background: #f5f8ff;
+  color: #1e40af;
+  font-size: 13px;
+}
+
+.alert.earlier .alert-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.alert.earlier .alert-head small {
+  color: #4b5ea8;
+  font-weight: 600;
+}
+
+.earlier-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.earlier-list li {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 14px;
+  padding: 7px 12px;
+  border: 1px solid #c7d7fe;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+}
+
+.earlier-list small {
+  grid-column: 1;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.earlier-list span {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #1e40af;
+  font-weight: 800;
+}

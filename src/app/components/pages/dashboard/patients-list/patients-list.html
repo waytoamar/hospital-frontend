@@ -1,7 +1,7 @@
 <div class="page-head">
   <div>
-    <h1>Patients</h1>
-    <p>Search once and reopen complete patient history.</p>
+    <h1>Patients <span class="total">{{ patients.length.toLocaleString('en-IN') }}</span></h1>
+    <p>Every patient once, with their latest visit. Click a name to open the full history.</p>
   </div>
 </div>
 
@@ -20,20 +20,32 @@
       </thead>
 
       <tbody>
-        @for (patient of store.patients; track patient._id ?? $index) {
+        @for (patient of pageRows; track patient._id ?? $index) {
           <tr>
-            <td class="name-cell">
-              <button class="patient-link" (click)="store.openPatient(patient)">
-                {{ patient.patientName }}
-              </button>
-              <small>{{ patient.age }} · {{ patient.gender }}</small>
-            </td>
-            <td class="nowrap">{{ patient.patientId || '-' }}</td>
-            <td class="nowrap">{{ patient.phone }}</td>
-            <td class="nowrap">{{ patient.visitDate | date: 'dd MMM yyyy' }}</td>
-            <td>{{ patient.diagnosis || patient.disease || '-' }}</td>
             <td>
-              <button class="outline-btn" (click)="store.openNewVisit(patient)">New visit</button>
+              <div class="person">
+                <span class="avatar" [attr.data-tone]="tone(patient.patientName)">
+                  {{ initials(patient.patientName) }}
+                </span>
+                <div>
+                  <button class="patient-link" (click)="store.openPatient(patient)">
+                    {{ patient.patientName }}
+                  </button>
+                  <small>{{ patient.age }} yrs · {{ patient.gender }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="nowrap"><span class="id-chip">{{ patient.patientId || '—' }}</span></td>
+            <td class="nowrap phone">{{ patient.phone }}</td>
+            <td class="nowrap">{{ patient.visitDate | date: 'd MMM y' }}</td>
+            <td class="diagnosis">
+              <span [title]="patient.diagnosis || patient.disease || ''">
+                {{ patient.diagnosis || patient.disease || '—' }}
+              </span>
+            </td>
+            <td class="nowrap actions">
+              <button class="ghost-btn" (click)="store.openPatient(patient)">History</button>
+              <button class="outline-btn" (click)="store.openNewVisit(patient)">+ New visit</button>
             </td>
           </tr>
         }
@@ -41,7 +53,15 @@
     </table>
   </div>
 
-  @if (!store.patients.length) {
+  @if (!patients.length) {
     <div class="empty-state">No patients found.</div>
   }
+
+  <app-pager
+    [total]="patients.length"
+    [page]="page"
+    [pageSize]="pageSize"
+    label="patients"
+    (pageChange)="page = $event"
+  ></app-pager>
 </section>

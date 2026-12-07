@@ -1,8 +1,87 @@
-/* ID, phone and dates stay on one line */
+.total {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft, #e6f4ec);
+  color: var(--primary, #1f7a4d);
+  font-size: 14px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
 .nowrap {
   white-space: nowrap;
 }
 
-.name-cell {
-  min-width: 150px;
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 190px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.avatar[data-tone='0'] { background: #e6f4ec; color: #1f7a4d; }
+.avatar[data-tone='1'] { background: #eef2ff; color: #4338ca; }
+.avatar[data-tone='2'] { background: #fef3c7; color: #b45309; }
+.avatar[data-tone='3'] { background: #fce7f3; color: #be185d; }
+.avatar[data-tone='4'] { background: #e0f2fe; color: #0369a1; }
+.avatar[data-tone='5'] { background: #f3e8ff; color: #7e22ce; }
+
+.id-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.phone {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long diagnoses: two lines, full text on hover */
+.diagnosis span {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 420px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.actions {
+  text-align: right;
+}
+
+.ghost-btn {
+  margin-right: 6px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ghost-btn:hover {
+  background: #f1f5f9;
+  color: var(--primary, #1f7a4d);
+}
+
+td {
+  vertical-align: middle !important;
 }
