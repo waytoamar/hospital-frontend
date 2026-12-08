@@ -152,15 +152,29 @@
                   </small>
                   <span class="kind" [attr.data-kind]="c.kind">{{ c.kind }}</span>
                 </div>
-                <div class="amount">
-                  <s>₹{{ rupees(c.beforeTotal) }}</s> → <b>₹{{ rupees(c.afterTotal) }}</b>
+                <p class="sentence">{{ changeSentence(c) }}</p>
+                <div class="before-after">
+                  <div class="ba before">
+                    <small>Before</small>
+                    <b>₹{{ rupees(c.beforeTotal) }}</b>
+                  </div>
+                  <span class="ba-arrow" aria-hidden="true">→</span>
+                  <div class="ba after" [attr.data-kind]="c.kind">
+                    <small>After</small>
+                    <b>₹{{ rupees(c.afterTotal) }}</b>
+                  </div>
+                  @if (c.afterTotal !== c.beforeTotal) {
+                    <span class="diff" [attr.data-kind]="c.kind">
+                      {{ c.afterTotal > c.beforeTotal ? '+' : '−' }}₹{{ rupees(abs(c.afterTotal - c.beforeTotal)) }}
+                    </span>
+                  }
                 </div>
                 @if (itemDiff(c)) {
-                  <small>{{ itemDiff(c) }}</small>
+                  <small><b>What changed:</b> {{ itemDiff(c) }}</small>
                 }
                 @if (payChanged(c)) {
                   <small>
-                    Paid: {{ payText(c.beforeCash, c.beforeUpi) }} → {{ payText(c.afterCash, c.afterUpi) }}
+                    <b>Payment:</b> {{ payText(c.beforeCash, c.beforeUpi) }} → {{ payText(c.afterCash, c.afterUpi) }}
                   </small>
                 }
               </div>

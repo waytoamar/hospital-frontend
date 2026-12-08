@@ -507,3 +507,83 @@
   color: #1e40af;
   font-weight: 800;
 }
+
+/* Bill change: one plain sentence, then Before → After boxes */
+.sentence {
+  margin: 2px 0 6px;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.before-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.ba {
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+  padding: 6px 12px;
+  border: 1px solid #e3e8ee;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.ba small {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ba b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ba.before b {
+  color: #64748b;
+}
+
+.ba.after[data-kind='reduced'],
+.ba.after[data-kind='removed'] {
+  border-color: #f5c2bc;
+  background: #fef3f2;
+}
+
+.ba.after[data-kind='increased'],
+.ba.after[data-kind='added'] {
+  border-color: #b7e4c7;
+  background: #f0fdf4;
+}
+
+.ba-arrow {
+  color: #94a3b8;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.diff {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.diff[data-kind='reduced'],
+.diff[data-kind='removed'] {
+  background: #fdecea;
+  color: #b42318;
+}
+
+.diff[data-kind='increased'],
+.diff[data-kind='added'] {
+  background: #e3f6ea;
+  color: #0f7a3d;
+}

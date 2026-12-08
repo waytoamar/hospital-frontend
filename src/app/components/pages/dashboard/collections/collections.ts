@@ -77,6 +77,29 @@ export class Collections implements OnInit {
       .join(', ');
   }
 
+  /** "Receptionist removed the bill of ₹250 (it was paid by UPI)." */
+  changeSentence(change: FeeChange): string {
+    const who = change.by || 'Receptionist';
+    const before = `₹${this.rupees(change.beforeTotal)}`;
+    const after = `₹${this.rupees(change.afterTotal)}`;
+    switch (change.kind) {
+      case 'removed':
+        return `${who} removed the bill of ${before}. Now the bill is ₹0.`;
+      case 'added':
+        return `${who} added a new bill of ${after}.`;
+      case 'reduced':
+        return `${who} reduced the bill from ${before} to ${after}.`;
+      case 'increased':
+        return `${who} increased the bill from ${before} to ${after}.`;
+      default:
+        return `${who} changed how the ${after} bill was paid or split.`;
+    }
+  }
+
+  abs(value: number): number {
+    return Math.abs(value || 0);
+  }
+
   payChanged(change: FeeChange): boolean {
     return change.beforeCash !== change.afterCash || change.beforeUpi !== change.afterUpi;
   }
@@ -85,7 +108,7 @@ export class Collections implements OnInit {
     const parts: string[] = [];
     if (cash) parts.push(`Cash ₹${cash}`);
     if (upi) parts.push(`UPI ₹${upi}`);
-    return parts.join(' + ') || 'none';
+    return parts.join(' + ') || 'not paid';
   }
 
   private loadFeeChanges(date: string): void {
