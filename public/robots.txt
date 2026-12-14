@@ -1,0 +1,16 @@
+# Public website pages can be shown in Google. Staff screens cannot.
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /analytics
+Disallow: /staff
+Disallow: /reception
+Disallow: /pharmacy
+Disallow: /lab
+Disallow: /login
+Disallow: /pin/
+Disallow: /welcome
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://chestandallergyclinic.vercel.app/sitemap.xml

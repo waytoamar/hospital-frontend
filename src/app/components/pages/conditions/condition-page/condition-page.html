@@ -1,0 +1,68 @@
+<app-site-layout>
+  @if (condition; as c) {
+    <article class="wrap">
+      <a class="back" routerLink="/conditions">← All conditions</a>
+      <p class="eyebrow">{{ c.icon }} Condition</p>
+      <h1>{{ c.name }}</h1>
+      <p class="lead">{{ c.about }}</p>
+
+      <div class="cards">
+        <section class="card">
+          <h2>Common symptoms</h2>
+          <ul>
+            @for (s of c.symptoms; track s) {
+              <li>{{ s }}</li>
+            }
+          </ul>
+        </section>
+        <section class="card">
+          <h2>Tests we may advise</h2>
+          <ul>
+            @for (t of c.tests; track t) {
+              <li>{{ t }}</li>
+            }
+          </ul>
+        </section>
+        <section class="card">
+          <h2>How it is treated</h2>
+          <ul>
+            @for (t of c.care; track t) {
+              <li>{{ t }}</li>
+            }
+          </ul>
+        </section>
+        <section class="card warn">
+          <h2>See a doctor urgently if</h2>
+          <ul>
+            @for (s of c.seeDoctor; track s) {
+              <li>{{ s }}</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section class="cta">
+        <div>
+          <h2>Consult {{ clinic.doctor }}</h2>
+          <p>{{ clinic.degree }} · Chest &amp; Allergy Clinic, {{ clinic.city }}</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn fill" routerLink="/book">Book appointment</a>
+          <a class="btn line" [href]="'tel:' + clinic.phones[0]">📞 {{ clinic.phones[0] }}</a>
+        </div>
+      </section>
+
+      <p class="note">
+        This page gives general information only. Please consult the doctor for diagnosis and
+        treatment.
+      </p>
+
+      <h2 class="others-title">Other conditions we treat</h2>
+      <div class="others">
+        @for (o of others; track o.slug) {
+          <a [routerLink]="['/conditions', o.slug]">{{ o.icon }} {{ o.name }}</a>
+        }
+      </div>
+    </article>
+  }
+</app-site-layout>

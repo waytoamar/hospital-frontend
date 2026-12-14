@@ -9,10 +9,37 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./components/pages/home/home').then((m) => m.Home),
+    data: {
+      title: 'Chest And Allergy Clinic - Dr. Mahesh | Pulmonologist in Chhindwara',
+      description:
+        'Best chest, lung and allergy clinic in Chhindwara (M.P.). Dr. Mahesh, MBBS, DNB (Pulmonology) — asthma, COPD, TB, ILD, allergy, sleep apnoea, bronchoscopy. Book an appointment.',
+    },
   },
   {
     path: 'about',
     loadComponent: () => import('./components/pages/about/about').then((m) => m.About),
+    data: {
+      title: 'About Dr. Mahesh - Pulmonologist & Allergy Specialist, Chhindwara',
+      description:
+        'Dr. Mahesh, MBBS, DNB (Pulmonology), Fellowship in Respiratory ICU — chest, allergy, sleep and critical care specialist at Chest And Allergy Clinic, Chhindwara.',
+    },
+  },
+  {
+    // Diseases the clinic treats (for patients and for Google)
+    path: 'conditions',
+    loadComponent: () =>
+      import('./components/pages/conditions/condition-list/condition-list').then((m) => m.ConditionList),
+    data: {
+      title: 'Chest, Lung & Allergy Conditions Treated | Chest And Allergy Clinic, Chhindwara',
+      description:
+        'Asthma, COPD, tuberculosis, allergy, sleep apnoea, ILD, pneumonia and bronchiectasis — symptoms, tests and treatment at Chest And Allergy Clinic, Chhindwara.',
+    },
+  },
+  {
+    path: 'conditions/:slug',
+    loadComponent: () =>
+      import('./components/pages/conditions/condition-page/condition-page').then((m) => m.ConditionPage),
+    data: { seoFromPage: true },
   },
   {
     // Meta needs this link for WhatsApp Business
@@ -23,6 +50,10 @@ export const routes: Routes = [
     // Public appointment booking (no login); creates a normal visit, pay at the clinic
     path: 'book',
     loadComponent: () => import('./components/pages/book/book').then((m) => m.Book),
+    data: {
+      title: 'Book Appointment - Chest And Allergy Clinic, Chhindwara',
+      description: 'Book an appointment online with Dr. Mahesh, Pulmonologist, Chest And Allergy Clinic, Chhindwara. Pay at the clinic.',
+    },
   },
 
   // ---- Sign in ----

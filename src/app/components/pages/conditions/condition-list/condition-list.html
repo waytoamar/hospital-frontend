@@ -1,0 +1,21 @@
+<app-site-layout>
+  <section class="wrap">
+    <p class="eyebrow">What we treat</p>
+    <h1>Chest, lung &amp; allergy conditions</h1>
+    <p class="lead">
+      Chest &amp; Allergy Clinic, Chhindwara treats breathing, lung and allergy problems in adults and
+      children. Choose a condition to read about its symptoms, tests and treatment.
+    </p>
+
+    <div class="grid">
+      @for (c of conditions; track c.slug) {
+        <a class="item" [routerLink]="['/conditions', c.slug]">
+          <span class="icon" aria-hidden="true">{{ c.icon }}</span>
+          <h2>{{ c.name }}</h2>
+          <p>{{ c.summary }}</p>
+          <span class="more">Read more →</span>
+        </a>
+      }
+    </div>
+  </section>
+</app-site-layout>
