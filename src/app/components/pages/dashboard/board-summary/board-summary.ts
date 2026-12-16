@@ -23,8 +23,14 @@ const localDay = (date: Date) => date.toLocaleDateString('en-CA'); // YYYY-MM-DD
   styleUrl: './board-summary.css',
 })
 export class BoardSummary {
-  /** Chosen day (YYYY-MM-DD); today by default */
-  day = localDay(new Date());
+  /** Chosen day (YYYY-MM-DD), kept in the store so the board and Collections follow it too */
+  get day(): string {
+    return this.store.boardDay;
+  }
+
+  set day(value: string) {
+    this.store.boardDay = value;
+  }
 
   // Visits of the chosen day, worked out again only when the visits or the day change
   private cacheKey: unknown[] = [];
@@ -33,7 +39,7 @@ export class BoardSummary {
   constructor(readonly store: DashboardStore) {}
 
   get isToday(): boolean {
-    return this.day === localDay(new Date());
+    return this.store.isBoardToday;
   }
 
   get greeting(): string {

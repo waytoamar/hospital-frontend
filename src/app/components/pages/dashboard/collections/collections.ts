@@ -19,7 +19,17 @@ export class Collections implements OnInit {
   summary: DaySummary | null = null;
   feeChanges: FeeChange[] = [];
   showChanges = false;
-  date = new Date().toLocaleDateString('en-CA');
+
+  /** Same day as the board's date switcher (changing one changes the other). */
+  get date(): string {
+    return this.store.boardDay;
+  }
+
+  set date(value: string) {
+    this.store.boardDay = value;
+  }
+
+  readonly today = new Date().toLocaleDateString('en-CA');
 
   readonly services = [
     { key: 'consultation', label: 'Consultation', icon: '🩺' },
@@ -47,10 +57,11 @@ export class Collections implements OnInit {
   ngOnInit(): void {
     this.load();
     this.store.serverChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
+    this.store.boardDayChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
   }
 
   load(): void {
-    const date = this.date || new Date().toLocaleDateString('en-CA');
+    const date = this.date;
     this.http
       .get<DaySummary>(`${API_BASE}/summary`, { params: { date }, withCredentials: true })
       .subscribe({

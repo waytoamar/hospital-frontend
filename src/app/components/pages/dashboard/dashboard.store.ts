@@ -22,6 +22,7 @@ import { patientKey, uniqueValues, visitTime } from './visit-format';
 const PULSE_EVERY_MS = 10_000;
 const CLOCK_EVERY_MS = 30_000;
 const NOTICE_MS = 6_000;
+const localDay = (date: Date) => date.toLocaleDateString('en-CA'); // YYYY-MM-DD
 
 /**
  * State and actions of the doctor dashboard, shared by all its parts
@@ -36,6 +37,9 @@ export class DashboardStore implements OnDestroy {
 
   /** Fires when the server reports a change (other parts reload their own data). */
   readonly serverChanged$ = new Subject<void>();
+
+  /** Fires with the new day when the doctor picks another day on the board. */
+  readonly boardDayChanged$ = new Subject<string>();
 
   // ---- Screen state ----
   activeView: DashboardView = 'board';
@@ -62,6 +66,12 @@ export class DashboardStore implements OnDestroy {
 
   private tokenSource: Visit[] | null = null;
   private tokenMap = new Map<string, string>();
+  private tokenDay = '';
+  private dayVisitSource: Visit[] | null = null;
+  private dayVisitDay = '';
+  private dayVisitCache: Visit[] = [];
+  /** Earlier day the doctor picked; null = today (so the board moves on by itself at midnight). */
+  private pickedDay: string | null = null;
   private pastValueSource: Visit[] | null = null;
   private pastValueCache = new Map<PastValueField, string[]>();
 
@@ -101,13 +111,51 @@ export class DashboardStore implements OnDestroy {
     this.showView('staff');
   }
 
+  // ===== Chosen day (board, summary and collections all follow it) =====
+
+  /** Day shown on the board (YYYY-MM-DD); today unless the doctor picked an earlier day. */
+  get boardDay(): string {
+    return this.pickedDay ?? localDay(new Date());
+  }
+
+  set boardDay(value: string) {
+    const today = localDay(new Date());
+    const picked = !value || value >= today ? null : value;
+    if (picked === this.pickedDay) {
+      return;
+    }
+    this.pickedDay = picked;
+    this.selectedQueueVisit = null;
+    this.boardDayChanged$.next(this.boardDay);
+  }
+
+  get isBoardToday(): boolean {
+    return this.pickedDay === null;
+  }
+
   // ===== Lists =====
 
+  /** Visits of the chosen day (today by default). */
   get todayVisits(): Visit[] {
-    const today = new Date().toDateString();
+    const day = this.boardDay;
+    if (this.dayVisitSource !== this.visits || this.dayVisitDay !== day) {
+      this.dayVisitSource = this.visits;
+      this.dayVisitDay = day;
+      this.dayVisitCache = this.visits.filter(
+        (visit) => (visit.visitDay || (visit.visitDate ? localDay(new Date(visit.visitDate)) : '')) === day,
+      );
+    }
+    return this.dayVisitCache;
+  }
+
+  /** Patients waiting or with the doctor right now (for the left menu badge; always today). */
+  get liveQueueCount(): number {
+    const today = localDay(new Date());
     return this.visits.filter(
-      (visit) => visit.visitDate && new Date(visit.visitDate).toDateString() === today,
-    );
+      (visit) =>
+        (visit.status === 'Waiting' || visit.status === 'In consultation') &&
+        (visit.visitDay || (visit.visitDate ? localDay(new Date(visit.visitDate)) : '')) === today,
+    ).length;
   }
 
   get boardWaiting(): Visit[] {
@@ -120,6 +168,9 @@ export class DashboardStore implements OnDestroy {
 
   /** Patients at the lab stay on the board even when they were sent on an earlier day. */
   get boardLab(): Visit[] {
+    if (!this.isBoardToday) {
+      return this.todayWith('Lab investigation').sort((a, b) => visitTime(a) - visitTime(b));
+    }
     return this.visits
       .filter((visit) => visit.status === 'Lab investigation' && this.matchesSearch(visit))
       .sort((a, b) => visitTime(a) - visitTime(b));
@@ -134,8 +185,7 @@ export class DashboardStore implements OnDestroy {
    * patient's latest visit: once the patient has come back, it leaves the list.
    */
   get boardFollowUps(): Visit[] {
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
+    const start = new Date(`${this.boardDay}T00:00:00`);
     const end = new Date(start);
     end.setDate(end.getDate() + 7);
     end.setHours(23, 59, 59, 999);
@@ -203,8 +253,9 @@ export class DashboardStore implements OnDestroy {
     if (!visit?._id) {
       return '';
     }
-    if (this.tokenSource !== this.visits) {
+    if (this.tokenSource !== this.visits || this.tokenDay !== this.boardDay) {
       this.tokenSource = this.visits;
+      this.tokenDay = this.boardDay;
       this.tokenMap = new Map();
       [...this.todayVisits]
         .sort((a, b) => visitTime(a) - visitTime(b))

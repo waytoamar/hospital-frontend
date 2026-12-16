@@ -47,12 +47,13 @@ export class QueueBoard implements OnInit, OnDestroy {
 
   get panels(): BoardPanel[] {
     const s = this.store;
+    const today = s.isBoardToday;
     const all: BoardPanel[] = [
-      { key: 'waiting', label: 'WAITING', note: 'checked in today', empty: 'No patients waiting', visits: s.boardWaiting },
-      { key: 'consult', label: 'IN CONSULTATION', note: 'active now', empty: 'No active consultation', visits: s.boardConsulting },
-      { key: 'lab', label: 'LAB INVESTIGATION', note: 'gone for tests / reports', empty: 'No patients at the lab', visits: s.boardLab },
+      { key: 'waiting', label: 'WAITING', note: today ? 'checked in today' : 'still waiting that day', empty: 'No patients waiting', visits: s.boardWaiting },
+      { key: 'consult', label: 'IN CONSULTATION', note: today ? 'active now' : 'left in consultation', empty: 'No active consultation', visits: s.boardConsulting },
+      { key: 'lab', label: 'LAB INVESTIGATION', note: today ? 'gone for tests / reports' : 'sent for tests that day', empty: 'No patients at the lab', visits: s.boardLab },
       { key: 'followup', label: 'FOLLOW-UP', note: 'due in next 7 days', empty: 'No follow-ups this week', visits: s.boardFollowUps },
-      { key: 'done', label: 'COMPLETED', note: 'since morning', empty: 'No completed visits', visits: s.boardCompleted },
+      { key: 'done', label: 'COMPLETED', note: today ? 'since morning' : 'that day', empty: 'No completed visits', visits: s.boardCompleted },
     ];
     return s.boardFilter === 'all' ? all : all.filter((panel) => panel.key === s.boardFilter);
   }

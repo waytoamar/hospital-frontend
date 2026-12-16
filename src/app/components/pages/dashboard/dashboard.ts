@@ -51,7 +51,7 @@ export class Dashboard implements OnInit {
   }
 
   get todayCount(): number {
-    return this.store.boardWaiting.length + this.store.boardConsulting.length;
+    return this.store.liveQueueCount;
   }
 
   /** A patient was picked on the board: bring the queue card into view. */

@@ -8,7 +8,7 @@
       </div>
       <label class="date-pick">
         <span>Day</span>
-        <input type="date" [(ngModel)]="date" (change)="load()" />
+        <input type="date" [(ngModel)]="date" [max]="today" />
       </label>
     </header>
 
