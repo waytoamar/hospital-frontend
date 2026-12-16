@@ -3,11 +3,27 @@
   <div class="hello">
     <div>
       <h2>{{ greeting }}, {{ store.username }} 👋</h2>
-      <p>Here is your clinic today.</p>
+      <p>
+        @if (isToday) {
+          Here is your clinic today.
+        } @else {
+          Showing {{ day | date: 'EEEE, d MMMM y' }}
+        }
+      </p>
     </div>
-    <div class="now-calling">
-      <small>Now calling</small>
-      <b>{{ store.nowCalling }}</b>
+    <div class="hello-right">
+      <label class="day-pick">
+        <small>Day</small>
+        <input type="date" [(ngModel)]="day" [max]="store.now | date: 'yyyy-MM-dd'" />
+      </label>
+      @if (isToday) {
+        <div class="now-calling">
+          <small>Now calling</small>
+          <b>{{ store.nowCalling }}</b>
+        </div>
+      } @else {
+        <button type="button" class="today-btn" (click)="showToday()">Back to today</button>
+      }
     </div>
   </div>
 
@@ -18,14 +34,14 @@
         <span class="icon" style="--c: #4f46e5">👥</span>
         <div>
           <b>{{ patientsToday }}</b>
-          <small>Patients today</small>
+          <small>{{ isToday ? 'Patients today' : 'Patients' }}</small>
         </div>
       </div>
       <div class="kpi">
         <span class="icon" style="--c: #e0a100">⏳</span>
         <div>
-          <b>{{ store.boardWaiting.length }}</b>
-          <small>Waiting now</small>
+          <b>{{ isToday ? store.boardWaiting.length : waiting }}</b>
+          <small>{{ isToday ? 'Waiting now' : 'Waiting' }}</small>
         </div>
       </div>
       <div class="kpi">
@@ -38,15 +54,15 @@
       <div class="kpi">
         <span class="icon" style="--c: #0891b2">📅</span>
         <div>
-          <b>{{ store.boardFollowUps.length }}</b>
-          <small>Follow-ups this week</small>
+          <b>{{ followUps }}</b>
+          <small>{{ isToday ? 'Follow-ups this week' : 'Follow-ups in next 7 days' }}</small>
         </div>
       </div>
       <div class="kpi wide">
         <span class="icon" style="--c: #1f9d5c">⏱</span>
         <div>
           <b>{{ averageWait === null ? '—' : averageWait + ' min' }}</b>
-          <small>Average waiting time today</small>
+          <small>{{ isToday ? 'Average waiting time today' : 'Average waiting time' }}</small>
         </div>
       </div>
     </div>
@@ -58,7 +74,7 @@
         <div class="ring" [style.background]="donut">
           <div class="hole">
             <b>{{ totalToday }}</b>
-            <small>today</small>
+            <small>{{ isToday ? 'today' : 'visits' }}</small>
           </div>
         </div>
         <ul class="legend">

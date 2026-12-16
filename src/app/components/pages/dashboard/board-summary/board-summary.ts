@@ -1,6 +1,9 @@
 import { Component } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Visit } from '../../../../services/visit';
 import { DashboardStore } from '../dashboard.store';
+import { patientKey, visitTime } from '../visit-format';
 
 interface Slice {
   label: string;
@@ -8,15 +11,30 @@ interface Slice {
   color: string;
 }
 
-// Top of "Today's board": greeting, today's numbers, queue chart and average waiting time.
+const localDay = (date: Date) => date.toLocaleDateString('en-CA'); // YYYY-MM-DD
+
+// Top of "Today's board": greeting, the day's numbers, queue chart and average waiting time.
+// A date box (like Collections) shows the same numbers for any earlier day.
 @Component({
   selector: 'app-board-summary',
   standalone: true,
+  imports: [DatePipe, FormsModule],
   templateUrl: './board-summary.html',
   styleUrl: './board-summary.css',
 })
 export class BoardSummary {
+  /** Chosen day (YYYY-MM-DD); today by default */
+  day = localDay(new Date());
+
+  // Visits of the chosen day, worked out again only when the visits or the day change
+  private cacheKey: unknown[] = [];
+  private cachedVisits: Visit[] = [];
+
   constructor(readonly store: DashboardStore) {}
+
+  get isToday(): boolean {
+    return this.day === localDay(new Date());
+  }
 
   get greeting(): string {
     const hour = this.store.now.getHours();
@@ -25,18 +43,64 @@ export class BoardSummary {
     return 'Good evening';
   }
 
-  /** Today's visits except "No show" */
+  showToday(): void {
+    this.day = localDay(new Date());
+  }
+
+  /** All visits of the chosen day */
+  get dayVisits(): Visit[] {
+    const key = [this.store.visits, this.day];
+    if (key.some((part, i) => part !== this.cacheKey[i])) {
+      this.cacheKey = key;
+      this.cachedVisits = this.store.visits.filter(
+        (visit) => (visit.visitDay || (visit.visitDate ? localDay(new Date(visit.visitDate)) : '')) === this.day,
+      );
+    }
+    return this.cachedVisits;
+  }
+
+  /** The day's visits except "No show" */
   get patientsToday(): number {
-    return this.store.todayVisits.filter((visit) => visit.status !== 'No show').length;
+    return this.dayVisits.filter((visit) => visit.status !== 'No show').length;
+  }
+
+  get waiting(): number {
+    return this.dayVisits.filter((visit) => visit.status === 'Waiting').length;
   }
 
   get reportsReady(): number {
-    return this.store.boardLab.filter((visit) => visit.labReady).length;
+    if (this.isToday) {
+      return this.store.boardLab.filter((visit) => visit.labReady).length;
+    }
+    return this.dayVisits.filter((visit) => visit.labReady).length;
   }
 
-  /** Average minutes from arriving (or registering) to the doctor pressing Start, today. */
+  /** Follow-ups due in the 7 days from the chosen day (only the patient's latest visit counts). */
+  get followUps(): number {
+    if (this.isToday) {
+      return this.store.boardFollowUps.length;
+    }
+    const start = this.day;
+    const endDate = new Date(`${this.day}T00:00:00`);
+    endDate.setDate(endDate.getDate() + 7);
+    const end = localDay(endDate);
+    const latest = new Map<string, number>();
+    for (const visit of this.store.visits) {
+      const key = patientKey(visit);
+      latest.set(key, Math.max(latest.get(key) ?? 0, visitTime(visit)));
+    }
+    return this.store.visits.filter(
+      (visit) =>
+        !!visit.followUpDate &&
+        visit.followUpDate >= start &&
+        visit.followUpDate <= end &&
+        visitTime(visit) >= (latest.get(patientKey(visit)) ?? 0),
+    ).length;
+  }
+
+  /** Average minutes from arriving (or registering) to the doctor pressing Start, that day. */
   get averageWait(): number | null {
-    const waits = this.store.todayVisits
+    const waits = this.dayVisits
       .filter((visit) => visit.consultStartedAt)
       .map((visit) => this.waitMinutes(visit))
       .filter((minutes): minutes is number => minutes !== null && minutes >= 0 && minutes < 600);
@@ -45,8 +109,8 @@ export class BoardSummary {
   }
 
   get slices(): Slice[] {
-    const today = this.store.todayVisits;
-    const count = (status: string) => today.filter((visit) => visit.status === status).length;
+    const visits = this.dayVisits;
+    const count = (status: string) => visits.filter((visit) => visit.status === status).length;
     return [
       { label: 'Waiting', count: count('Waiting'), color: '#e0a100' },
       { label: 'In consultation', count: count('In consultation'), color: '#e0533a' },

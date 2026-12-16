@@ -213,3 +213,47 @@
     align-self: center;
   }
 }
+
+/* Day picker (same idea as Collections) */
+.hello-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.day-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day-pick small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.day-pick input {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+}
+
+.today-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  color: #145a38;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
