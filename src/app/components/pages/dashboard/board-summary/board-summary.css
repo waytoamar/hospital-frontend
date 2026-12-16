@@ -1,133 +1,111 @@
+/* Compact: greeting line, then one row of numbers + the queue chart,
+   so the patient lists stay on the first screen at 100% zoom. */
 .summary {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
-/* ---- Greeting ---- */
+/* ---- Greeting (one slim line; "Now calling" is already in the top bar) ---- */
 .hello {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-  padding: 20px 24px;
-  border-radius: 22px;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+  padding: 12px 20px;
+  border-radius: 16px;
   background: linear-gradient(135deg, #1f7a4d, #145a38);
   color: #fff;
 }
 
 .hello h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .hello p {
-  margin: 4px 0 0;
+  margin: 0;
+  font-size: 13px;
   opacity: 0.85;
 }
 
-.now-calling {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  padding: 10px 18px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.now-calling small {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.now-calling b {
-  font-size: 26px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- Numbers + chart ---- */
+/* ---- One row: 5 numbers | queue chart ---- */
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 3fr) minmax(260px, 1.25fr);
+  gap: 12px;
 }
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .kpi {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
   border: 1px solid #e3e8ee;
-  border-radius: 16px;
+  border-radius: 14px;
   background: #fff;
-}
-
-.kpi.wide {
-  grid-column: 1 / -1;
 }
 
 .icon {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--c) 12%, #fff);
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .kpi b {
   display: block;
   color: #0f172a;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .kpi small {
+  display: block;
   color: #64748b;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .queue {
-  padding: 16px 18px;
+  padding: 12px 14px;
   border: 1px solid #e3e8ee;
-  border-radius: 16px;
+  border-radius: 14px;
   background: #fff;
 }
 
 .queue h3 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   color: #0f172a;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .queue-body {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 .ring {
   display: grid;
   flex: none;
   place-items: center;
-  width: 130px;
-  height: 130px;
+  width: 86px;
+  height: 86px;
   border-radius: 50%;
 }
 
@@ -136,42 +114,42 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 84px;
-  height: 84px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: #fff;
 }
 
 .hole b {
-  font-size: 24px;
+  font-size: 18px;
   line-height: 1;
 }
 
 .hole small {
   color: #64748b;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .legend {
   display: grid;
   flex: 1;
-  gap: 6px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .legend li {
   display: grid;
-  grid-template-columns: 10px 1fr auto 36px;
+  grid-template-columns: 8px 1fr auto 30px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .legend i {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
@@ -188,27 +166,19 @@
   text-align: right;
 }
 
-@media (max-width: 980px) {
+/* Smaller screens: numbers wrap, chart goes under them */
+@media (max-width: 1180px) {
   .grid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 520px) {
-  .hello h2 {
-    font-size: 20px;
-  }
-
+@media (max-width: 720px) {
   .kpis {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .queue-body {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .ring {
-    align-self: center;
+  .kpi:last-child {
+    grid-column: 1 / -1;
   }
 }
