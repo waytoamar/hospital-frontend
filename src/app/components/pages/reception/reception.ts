@@ -255,8 +255,22 @@ export class Reception implements OnInit, OnDestroy {
     this.page = Math.max(1, Math.min(n, this.pageCount));
   }
 
-  // Click a count box: show that group below
+  /** The list under the count boxes is folded for the chosen box (remembered per box). */
+  get listClosed(): boolean {
+    return this.isClosed('list-' + this.view);
+  }
+
+  /** Arrow next to the list title: close the list, click again: open it. */
+  toggleList(): void {
+    this.toggle('list-' + this.view);
+  }
+
+  // Click a count box: show that group below (click the same box again: open/close it)
   pick(key: BoardView): void {
+    if (this.view === key) {
+      this.toggleList();
+      return;
+    }
     this.view = key;
     this.page = 1;
     this.groupSearch = '';

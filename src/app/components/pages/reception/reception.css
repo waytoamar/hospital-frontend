@@ -112,6 +112,35 @@ main .calling strong {
   align-items: center;
   gap: 8px;
 }
+.group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.group-toggle:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.group-toggle .arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #dde7e4;
+  font-size: 14px;
+  transition: transform 0.2s;
+}
+.group-toggle.closed .arrow {
+  transform: rotate(-90deg);
+}
 .group-search {
   margin-left: auto;
   width: 260px;

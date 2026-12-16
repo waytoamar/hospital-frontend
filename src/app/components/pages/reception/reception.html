@@ -48,16 +48,27 @@
       >
         <small>{{ g.label }}</small>
         <b>{{ g.count }}</b>
-        <em>{{ view === g.key ? 'showing below' : 'click to see' }}</em>
+        <em>{{ view !== g.key ? 'click to see' : listClosed ? 'list closed' : 'showing below' }}</em>
       </button>
     </div>
 
     <div class="group" [attr.data-tone]="view">
       <div class="group-head">
-        <h3>
-          {{ current.label }} <span class="count">{{ current.count }}</span>
-        </h3>
+        <button
+          type="button"
+          class="group-toggle"
+          [class.closed]="listClosed"
+          (click)="toggleList()"
+          [attr.aria-expanded]="!listClosed"
+          [title]="listClosed ? 'Show the list' : 'Hide the list'"
+        >
+          <span class="arrow" aria-hidden="true">▾</span>
+          <h3>
+            {{ current.label }} <span class="count">{{ current.count }}</span>
+          </h3>
+        </button>
         <input
+          *ngIf="!listClosed"
           class="group-search"
           [(ngModel)]="groupSearch"
           (ngModelChange)="page = 1"
@@ -66,6 +77,7 @@
         />
       </div>
 
+      <ng-container *ngIf="!listClosed">
       <!-- Waiting / With doctor / Completed / At lab -->
       <div class="cards" *ngIf="view !== 'followup'">
         <div
@@ -166,6 +178,7 @@
       <p class="empty" *ngIf="!shownCount">
         {{ groupSearch ? 'No patient matches "' + groupSearch + '"' : 'Nobody here' }}
       </p>
+      </ng-container>
     </div>
 
     <app-reception-collection
