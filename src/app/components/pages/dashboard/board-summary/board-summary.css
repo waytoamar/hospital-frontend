@@ -214,46 +214,127 @@
   }
 }
 
-/* Day picker (same idea as Collections) */
+/* Day switcher: glassy pill on the green banner */
 .hello-right {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.day-pick {
+.day-switch {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
 }
 
-.day-pick small {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.day-pick input {
-  padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
+.step {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
   color: #fff;
-  font: inherit;
-  font-size: 14px;
-  color-scheme: dark;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.step:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.day-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 4px 6px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #145a38;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s;
+}
+
+.day-label:hover {
+  transform: translateY(-1px);
+}
+
+.day-label .cal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e6f4ec;
+  font-size: 15px;
+}
+
+.day-label small {
+  display: block;
+  color: #4b7a62;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.day-label b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* The real date box stays hidden; the white pill opens its calendar */
+.hidden-picker {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .today-btn {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 12px;
-  background: #fff;
-  color: #145a38;
+  padding: 11px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
   font: inherit;
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.today-btn:hover {
+  background: #fff;
+  color: #145a38;
+}
+
+@media (max-width: 640px) {
+  .hello-right {
+    flex-wrap: wrap;
+  }
 }

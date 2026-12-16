@@ -47,6 +47,24 @@ export class BoardSummary {
     this.day = localDay(new Date());
   }
 
+  /** One day back (-1) or forward (+1); never past today. */
+  moveDay(step: number): void {
+    const date = new Date(`${this.day}T00:00:00`);
+    date.setDate(date.getDate() + step);
+    const next = localDay(date);
+    this.day = next > localDay(new Date()) ? localDay(new Date()) : next;
+  }
+
+  /** Opens the browser's calendar for the hidden date box. */
+  openCalendar(input: HTMLInputElement): void {
+    try {
+      input.showPicker();
+    } catch {
+      input.focus();
+      input.click();
+    }
+  }
+
   /** All visits of the chosen day */
   get dayVisits(): Visit[] {
     const key = [this.store.visits, this.day];

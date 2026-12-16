@@ -12,17 +12,44 @@
       </p>
     </div>
     <div class="hello-right">
-      <label class="day-pick">
-        <small>Day</small>
-        <input type="date" [(ngModel)]="day" [max]="store.now | date: 'yyyy-MM-dd'" />
-      </label>
+      <!-- Day switcher: ‹ previous day · date (opens the calendar) · next day › · Today -->
+      <div class="day-switch">
+        <button type="button" class="step" (click)="moveDay(-1)" title="Previous day" aria-label="Previous day">‹</button>
+        <button type="button" class="day-label" (click)="openCalendar(picker)" title="Pick a date">
+          <span class="cal" aria-hidden="true">📅</span>
+          <span>
+            <small>{{ isToday ? 'Today' : (day | date: 'EEEE') }}</small>
+            <b>{{ day | date: 'd MMM y' }}</b>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="step"
+          (click)="moveDay(1)"
+          [disabled]="isToday"
+          title="Next day"
+          aria-label="Next day"
+        >
+          ›
+        </button>
+        <input
+          #picker
+          class="hidden-picker"
+          type="date"
+          tabindex="-1"
+          aria-hidden="true"
+          [(ngModel)]="day"
+          [max]="store.now | date: 'yyyy-MM-dd'"
+        />
+      </div>
+
       @if (isToday) {
         <div class="now-calling">
           <small>Now calling</small>
           <b>{{ store.nowCalling }}</b>
         </div>
       } @else {
-        <button type="button" class="today-btn" (click)="showToday()">Back to today</button>
+        <button type="button" class="today-btn" (click)="showToday()">↺ Today</button>
       }
     </div>
   </div>
