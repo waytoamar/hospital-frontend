@@ -363,7 +363,7 @@ export class Pharmacy implements OnInit, OnDestroy {
             ? ['No medicines on this prescription.']
             : response.results.map((result) =>
                 result.short
-                  ? `${result.medicine} — OUT OF STOCK`
+                  ? `${result.medicine} — OUT OF STOCK (or only expired stock)`
                   : `${result.medicine} — in stock`,
               );
         alert(`Dispensed for ${visit.patientName}:\n${lines.join('\n')}`);
@@ -376,7 +376,8 @@ export class Pharmacy implements OnInit, OnDestroy {
           this.router.navigate(['/welcome']);
           return;
         }
-        alert('Could not dispense medicines. Please check the stock tab.');
+        // 409: this prescription was already taken out of stock once
+        alert(err?.error?.message || 'Could not dispense medicines. Please check the stock tab.');
       },
     });
   }

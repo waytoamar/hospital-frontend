@@ -18,6 +18,8 @@ type Person = Partial<Doctor> & { displayName: string; avatarUrl: string };
 
 interface SessionResponse {
   role?: Role;
+  /** The staff member's own name (receptionist / pharmacist / lab login) */
+  name?: string;
   doctor: Person;
 }
 
@@ -35,12 +37,14 @@ export class AuthService {
   private readonly url = `${API_BASE}/auth`;
   private doctor: Person | null = null;
   private role: Role | null = null;
+  private staffName = '';
 
   constructor(private http: HttpClient) {}
 
   private remember = (response: SessionResponse, fallback: Role = 'doctor') => {
     this.doctor = response.doctor;
     this.role = response.role || fallback;
+    this.staffName = this.role === 'doctor' ? '' : response.name || '';
   };
 
   login(username: string, password: string) {
@@ -69,8 +73,9 @@ export class AuthService {
     return this.role;
   }
 
+  /** Name shown in the top bar: the staff member's own name, or the doctor's. */
   getUsername(): string {
-    return this.doctor?.displayName || this.doctor?.username || 'Doctor';
+    return this.staffName || this.doctor?.displayName || this.doctor?.username || 'Doctor';
   }
 
   logout() {
@@ -78,6 +83,7 @@ export class AuthService {
       tap(() => {
         this.doctor = null;
         this.role = null;
+        this.staffName = '';
       }),
     );
   }
