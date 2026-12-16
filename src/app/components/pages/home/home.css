@@ -181,33 +181,41 @@ h1 {
 }
 
 /* ---- Doctor photo: round, with a turning ring and a name card below ---- */
-/* Portrait (4:5) with rounded corners: shows the face and the whole stethoscope */
+/* Round photo (face, white coat and stethoscope), bigger than before */
 .photo-box {
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 340px;
-  aspect-ratio: 4 / 5;
+  max-width: 420px;
+  aspect-ratio: 1;
   margin: 0 auto;
 }
 
-/* Gold-to-teal glowing border behind the photo */
+/* Slowly turning gold / teal ring around the photo */
 .photo-ring {
   position: absolute;
   inset: 0;
-  border-radius: 36px;
-  background: linear-gradient(135deg, var(--gold), oklch(0.75 0.1 180) 55%, var(--gold));
-  box-shadow: 0 18px 50px oklch(0.3 0.07 175 / 0.35);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--gold),
+    transparent 30%,
+    oklch(0.75 0.1 180),
+    transparent 70%,
+    var(--gold)
+  );
+  animation: spin 12s linear infinite;
 }
 
 .photo-frame {
   position: relative;
-  width: calc(100% - 12px);
-  aspect-ratio: 4 / 5;
-  border-radius: 30px;
+  width: calc(100% - 20px);
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
-  border: 5px solid oklch(0.3 0.07 175);
+  border: 6px solid oklch(0.3 0.07 175);
+  box-shadow: var(--shadow);
 }
 
 .photo {
@@ -215,7 +223,6 @@ h1 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
   transition: transform 0.8s ease;
 }
 
@@ -225,7 +232,7 @@ h1 {
 
 .name-card {
   position: absolute;
-  bottom: -36px;
+  bottom: -30px;
   left: 50%;
   z-index: 2;
   transform: translateX(-50%);
@@ -529,8 +536,8 @@ h1 {
 
   .photo-box {
     order: -1;
-    max-width: 270px;
-    margin-bottom: 44px;
+    max-width: 320px;
+    margin-bottom: 40px;
   }
 
   h1 {
