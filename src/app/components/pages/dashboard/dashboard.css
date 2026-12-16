@@ -45,6 +45,14 @@
   padding: 22px 24px 80px;
 }
 
+/* Laptop / desktop: show the page a little smaller (like the browser at 85%),
+   so the whole top section fits on the screen at the browser's normal 100%. */
+@media (min-width: 1100px) {
+  .page {
+    zoom: 0.85;
+  }
+}
+
 /* WhatsApp message at the bottom of the screen */
 .notice {
   position: fixed;
