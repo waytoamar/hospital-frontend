@@ -1,8 +1,14 @@
 <section class="summary">
   <!-- Greeting -->
   <div class="hello">
-    <h2>{{ greeting }}, {{ store.username }} 👋</h2>
-    <p>Here is your clinic today.</p>
+    <div>
+      <h2>{{ greeting }}, {{ store.username }} 👋</h2>
+      <p>Here is your clinic today.</p>
+    </div>
+    <div class="now-calling">
+      <small>Now calling</small>
+      <b>{{ store.nowCalling }}</b>
+    </div>
   </div>
 
   <div class="grid">
@@ -36,11 +42,11 @@
           <small>Follow-ups this week</small>
         </div>
       </div>
-      <div class="kpi">
+      <div class="kpi wide">
         <span class="icon" style="--c: #1f9d5c">⏱</span>
         <div>
           <b>{{ averageWait === null ? '—' : averageWait + ' min' }}</b>
-          <small>Avg. waiting time</small>
+          <small>Average waiting time today</small>
         </div>
       </div>
     </div>
