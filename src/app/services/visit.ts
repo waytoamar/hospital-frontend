@@ -94,6 +94,7 @@ export interface Visit {
   visitDay?: string;
   source?: string; // 'WhatsApp' when the patient booked on WhatsApp
   arrivedAt?: string | null; // WhatsApp patient reached the clinic (reception marks it)
+  consultStartedAt?: string | null; // doctor pressed Start (for average waiting time)
   // Doctor's explicit acknowledgement of an allergy warning, set only when
   // a warning was shown and confirmed for that one save. Never filled in
   // automatically; `medicine` is the matched medicine names, joined.

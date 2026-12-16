@@ -1,3 +1,4 @@
+import { StockAlerts } from './stock-alerts/stock-alerts';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ const parseDay = (day: string): Date | null => {
 @Component({
   selector: 'app-pharmacy',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, StockAlerts],
   styleUrl: './pharmacy.css',
   templateUrl: './pharmacy.html',
 })
@@ -119,6 +120,7 @@ export class Pharmacy implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.refresh();
+    this.loadStock(); // for the low stock / expiry cards at the top
     // Keeps the "today" board up to date when the doctor completes a visit
     this.refreshTimer = setInterval(() => {
       if (!this.searching && !this.detail) this.refresh();

@@ -1,0 +1,120 @@
+.alerts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
+}
+
+.card {
+  padding: 16px 18px;
+  border: 1px solid #e3e8ee;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.card.low {
+  border-top: 4px solid #f59e0b;
+}
+
+.card.expiry {
+  border-top: 4px solid #ef4444;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.head h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.head small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.icon {
+  font-size: 22px;
+}
+
+.count {
+  margin-left: auto;
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 14px;
+}
+
+li small {
+  color: #94a3b8;
+}
+
+li b {
+  white-space: nowrap;
+  color: #b45309;
+  font-size: 13px;
+}
+
+li b.zero {
+  color: #b42318;
+}
+
+.more {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ok {
+  margin: 4px 0 0;
+  color: #15803d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.view {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 8px 16px;
+  border: 1px solid #d6dee6;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f766e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.view:hover {
+  border-color: #0f766e;
+}
+
+@media (max-width: 720px) {
+  .alerts {
+    grid-template-columns: 1fr;
+  }
+}

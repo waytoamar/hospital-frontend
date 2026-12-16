@@ -1,3 +1,4 @@
+import { BoardSummary } from './board-summary/board-summary';
 import { Analytics } from './analytics/analytics';
 import { StaffManager } from '../staff-manager/staff-manager';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
@@ -19,6 +20,7 @@ import { VisitForm } from './visit-form/visit-form';
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    BoardSummary,
     DoctorSidebar,
     Topbar,
     Toolbar,

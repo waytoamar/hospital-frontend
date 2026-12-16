@@ -1,0 +1,77 @@
+<section class="summary">
+  <!-- Greeting -->
+  <div class="hello">
+    <div>
+      <h2>{{ greeting }}, {{ store.username }} 👋</h2>
+      <p>Here is your clinic today.</p>
+    </div>
+    <div class="now-calling">
+      <small>Now calling</small>
+      <b>{{ store.nowCalling }}</b>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Today's numbers -->
+    <div class="kpis">
+      <div class="kpi">
+        <span class="icon" style="--c: #4f46e5">👥</span>
+        <div>
+          <b>{{ patientsToday }}</b>
+          <small>Patients today</small>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="icon" style="--c: #e0a100">⏳</span>
+        <div>
+          <b>{{ store.boardWaiting.length }}</b>
+          <small>Waiting now</small>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="icon" style="--c: #7c5ce0">🧪</span>
+        <div>
+          <b>{{ reportsReady }}</b>
+          <small>Lab reports ready</small>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="icon" style="--c: #0891b2">📅</span>
+        <div>
+          <b>{{ store.boardFollowUps.length }}</b>
+          <small>Follow-ups this week</small>
+        </div>
+      </div>
+      <div class="kpi wide">
+        <span class="icon" style="--c: #1f9d5c">⏱</span>
+        <div>
+          <b>{{ averageWait === null ? '—' : averageWait + ' min' }}</b>
+          <small>Average waiting time today</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue ring chart -->
+    <div class="queue">
+      <h3>Queue status</h3>
+      <div class="queue-body">
+        <div class="ring" [style.background]="donut">
+          <div class="hole">
+            <b>{{ totalToday }}</b>
+            <small>today</small>
+          </div>
+        </div>
+        <ul class="legend">
+          @for (slice of slices; track slice.label) {
+            <li>
+              <i [style.background]="slice.color"></i>
+              <span>{{ slice.label }}</span>
+              <b>{{ slice.count }}</b>
+              <small>{{ percent(slice.count) }}%</small>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

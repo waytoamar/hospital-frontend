@@ -1,0 +1,52 @@
+<div class="tv">
+  <!-- Top: clinic and clock -->
+  <header class="top">
+    <div class="brand">
+      <img src="lungs.jpg" alt="" />
+      <div>
+        <b>{{ clinic.name }}</b>
+        <small>{{ clinic.doctor }} · {{ clinic.degree }}</small>
+      </div>
+    </div>
+    <div class="clock">
+      <b>{{ now | date: 'h:mm' }}<span>{{ now | date: ' a' }}</span></b>
+      <small>{{ now | date: 'EEEE, d MMMM' }}</small>
+    </div>
+  </header>
+
+  <main class="body">
+    <!-- Now serving -->
+    <section class="now" [class.flash]="flash">
+      <p class="label">NOW SERVING · अभी बुलाया गया</p>
+      <div class="token">{{ queue.nowServing || '—' }}</div>
+      <p class="room">Please go to the doctor's room · कृपया डॉक्टर के कमरे में जाएँ</p>
+    </section>
+
+    <!-- Next tokens -->
+    <section class="next">
+      <div class="next-head">
+        <p class="label">NEXT · अगला</p>
+        <span class="count">{{ queue.waitingCount }} waiting</span>
+      </div>
+      @for (token of queue.next; track token; let i = $index) {
+        <div class="row" [class.first]="i === 0">
+          <span class="pos">{{ i + 1 }}</span>
+          <b>{{ token }}</b>
+        </div>
+      } @empty {
+        <p class="empty">No one waiting</p>
+      }
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <span>🙏 Please keep your token ready · कृपया अपना टोकन तैयार रखें</span>
+    @if (offline) {
+      <span class="offline">● Reconnecting…</span>
+    }
+  </footer>
+
+  @if (!soundOn) {
+    <button class="sound" (click)="enableSound()">🔔 Tap once to turn on the sound</button>
+  }
+</div>

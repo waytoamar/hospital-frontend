@@ -10,6 +10,7 @@ Disallow: /lab
 Disallow: /login
 Disallow: /pin/
 Disallow: /welcome
+Disallow: /tv
 Disallow: /forgot-password
 Disallow: /reset-password
 

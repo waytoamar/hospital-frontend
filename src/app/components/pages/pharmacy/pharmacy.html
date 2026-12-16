@@ -68,6 +68,13 @@
     </div>
   </div>
 
+  <!-- Low stock and expiry cards (Active Queue and Stock tabs) -->
+  <app-stock-alerts
+    *ngIf="tab !== 'history' && !searching"
+    [items]="stockItems"
+    (openStock)="setTab('stock')"
+  ></app-stock-alerts>
+
   <!-- History: From / To dates (the day the doctor completed the visit) -->
   <div class="range" *ngIf="tab === 'history' && !searching">
     <label>

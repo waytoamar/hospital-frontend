@@ -20,6 +20,7 @@
 
     @switch (store.activeView) {
       @case ('board') {
+        <app-board-summary></app-board-summary>
         <app-queue-board (patientSelected)="scrollToQueue()"></app-queue-board>
         @if (store.selectedQueueVisit) {
           <app-queue-stage #queueStage></app-queue-stage>

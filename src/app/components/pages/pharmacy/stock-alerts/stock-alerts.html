@@ -1,0 +1,59 @@
+@if (items.length) {
+  <section class="alerts">
+    <!-- Running low -->
+    <div class="card low">
+      <div class="head">
+        <span class="icon" aria-hidden="true">⚠️</span>
+        <div>
+          <h3>Low stock</h3>
+          <small>At or below the reorder level</small>
+        </div>
+        <b class="count">{{ lowStock.length }}</b>
+      </div>
+      @if (lowStock.length) {
+        <ul>
+          @for (a of lowStock.slice(0, show); track a.item._id) {
+            <li>
+              <span>{{ a.item.name }}<small>{{ a.item.batch ? ' · ' + a.item.batch : '' }}</small></span>
+              <b [class.zero]="a.item.quantity === 0">{{ a.note }}</b>
+            </li>
+          }
+        </ul>
+        @if (lowStock.length > show) {
+          <p class="more">+{{ lowStock.length - show }} more</p>
+        }
+      } @else {
+        <p class="ok">✓ All medicines are above the reorder level</p>
+      }
+    </div>
+
+    <!-- Expiring soon / expired -->
+    <div class="card expiry">
+      <div class="head">
+        <span class="icon" aria-hidden="true">⏰</span>
+        <div>
+          <h3>Expiry alerts</h3>
+          <small>Next 30 days{{ expiredCount() ? ' · ' + expiredCount() + ' already expired' : '' }}</small>
+        </div>
+        <b class="count">{{ expiring.length }}</b>
+      </div>
+      @if (expiring.length) {
+        <ul>
+          @for (a of expiring.slice(0, show); track a.item._id) {
+            <li>
+              <span>{{ a.item.name }}<small>{{ a.item.batch ? ' · ' + a.item.batch : '' }}</small></span>
+              <b [class.zero]="a.note === 'Expired'">{{ a.note }}</b>
+            </li>
+          }
+        </ul>
+        @if (expiring.length > show) {
+          <p class="more">+{{ expiring.length - show }} more</p>
+        }
+      } @else {
+        <p class="ok">✓ Nothing expires in the next 30 days</p>
+      }
+    </div>
+
+    <button class="view" type="button" (click)="openStock.emit()">View full stock →</button>
+  </section>
+}

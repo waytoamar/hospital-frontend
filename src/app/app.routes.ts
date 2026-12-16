@@ -56,6 +56,13 @@ export const routes: Routes = [
     },
   },
 
+  {
+    // Waiting-hall TV screen (no login, token numbers only)
+    path: 'tv',
+    loadComponent: () => import('./components/pages/tv-display/tv-display').then((m) => m.TvDisplay),
+    data: { title: 'Token Display - Chest And Allergy Clinic' },
+  },
+
   // ---- Sign in ----
   {
     path: 'welcome',
