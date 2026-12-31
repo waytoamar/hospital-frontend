@@ -58,6 +58,43 @@
   <app-patient-history></app-patient-history>
 }
 
+<!-- WhatsApp preview: completing a visit only opens this. The prescription
+     is sent only when the doctor presses "Send on WhatsApp" here. -->
+@if (store.whatsappPrompt; as prompt) {
+  <div class="wa-overlay" (click)="store.cancelWhatsApp()"></div>
+  <section class="wa-dialog" role="dialog" aria-modal="true" aria-label="Send prescription on WhatsApp">
+    <h2>{{ prompt.resend ? 'Send prescription again on WhatsApp?' : 'Send prescription on WhatsApp?' }}</h2>
+    <p>
+      To: <b>{{ prompt.visit.patientName }}</b> ·
+      WhatsApp number <b>{{ prompt.visit.phone || '— no number recorded —' }}</b>
+    </p>
+    <p class="wa-sub">Prescription PDF with these medicines will be sent to that number:</p>
+    <ul class="wa-meds">
+      @for (medicine of prompt.visit.medicines; track $index) {
+        <li>
+          {{ medicine.name }}
+          @if (medicine.dosage || medicine.frequency || medicine.duration) {
+            <span>— {{ medicine.dosage }} {{ medicine.frequency }} {{ medicine.duration }}</span>
+          }
+        </li>
+      }
+    </ul>
+    <div class="wa-actions">
+      <button type="button" class="wa-cancel" [disabled]="store.whatsappSending" (click)="store.cancelWhatsApp()">
+        Not now
+      </button>
+      <button
+        type="button"
+        class="wa-send"
+        [disabled]="store.whatsappSending || !prompt.visit.phone"
+        (click)="store.confirmWhatsApp()"
+      >
+        {{ store.whatsappSending ? 'Sending…' : prompt.resend ? 'Yes, send again' : 'Yes, send on WhatsApp' }}
+      </button>
+    </div>
+  </section>
+}
+
 <!-- WhatsApp: prescription sent / not sent (goes away by itself) -->
 @if (store.notice) {
   <div class="notice" [class.error]="store.noticeIsError" role="status">{{ store.notice }}</div>

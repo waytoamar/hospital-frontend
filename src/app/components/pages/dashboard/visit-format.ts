@@ -37,13 +37,18 @@ export function vitalsSummary(vitals?: Partial<Vitals>): string {
 /** Drug allergy line shown in the form review and the patient history. */
 export function allergySummary(visit?: { allergies?: string; comorbidities?: Comorbidities }): string {
   const como = visit?.comorbidities;
+  // Every recorded allergy text is shown: a Yes/No drug-allergy answer must
+  // never hide the free-text allergies (or the other way round).
+  const parts: string[] = [];
+  if (visit?.allergies?.trim()) {
+    parts.push(visit.allergies.trim());
+  }
   if (como?.drugAllergy === 'Yes') {
-    return como.drugAllergyDetails ? `Drug allergy: ${como.drugAllergyDetails}` : 'Drug allergy: Yes';
+    parts.push(como.drugAllergyDetails ? `Drug allergy: ${como.drugAllergyDetails}` : 'Drug allergy: Yes');
+  } else if (como?.drugAllergy === 'No' && !parts.length) {
+    parts.push('No drug allergy');
   }
-  if (visit?.allergies) {
-    return visit.allergies;
-  }
-  return como?.drugAllergy === 'No' ? 'No drug allergy' : 'None recorded';
+  return parts.length ? parts.join(' · ') : 'None recorded';
 }
 
 /** "1 tablet · 1-0-1 · 5 days · After food" */

@@ -82,3 +82,43 @@
     padding: 18px 14px 60px;
   }
 }
+
+/* WhatsApp preview / confirm dialog */
+.wa-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(16, 38, 47, 0.45);
+}
+.wa-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 1101;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+}
+.wa-dialog h2 { margin: 0 0 10px; font-size: 18px; }
+.wa-dialog p { margin: 6px 0; font-size: 14px; }
+.wa-sub { color: var(--muted); }
+.wa-meds { margin: 8px 0 14px; padding-left: 20px; font-size: 14px; }
+.wa-meds span { color: var(--muted); }
+.wa-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.wa-actions button {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.wa-actions .wa-send { border-color: var(--primary); background: var(--primary); color: #fff; }
+.wa-actions button:disabled { opacity: 0.55; cursor: default; }

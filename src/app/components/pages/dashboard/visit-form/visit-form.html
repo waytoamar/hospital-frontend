@@ -47,14 +47,22 @@
     <div class="allergy-alert" role="alert">
       <strong>Allergy warning</strong>
       @for (detail of allergyMatchDetails; track detail.medicine) {
-        <p>
-          Allergy warning: {{ detail.medicine }} matches the recorded allergy:
-          {{ detail.texts.join(', ') }}. Please check before saving.
-        </p>
+        @if (detail.kind === 'cross') {
+          <p>
+            Possible cross-reaction — doctor to confirm: {{ detail.medicine }} is in the same
+            drug class ({{ detail.classLabel }}) as the recorded allergy:
+            {{ detail.texts.join(', ') }}. Please check before saving.
+          </p>
+        } @else {
+          <p>
+            Allergy warning: {{ detail.medicine }} matches the recorded allergy:
+            {{ detail.texts.join(', ') }}. Please check before saving.
+          </p>
+        }
       }
       <label class="allergy-ack">
         <input type="checkbox" [(ngModel)]="allergyAck" />
-        I have checked this allergy warning with the doctor
+        I have checked this allergy warning (including any possible cross-reaction) with the doctor
       </label>
     </div>
   }

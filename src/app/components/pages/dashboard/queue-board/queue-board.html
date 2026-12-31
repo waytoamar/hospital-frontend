@@ -89,6 +89,11 @@
                     @case ('done') {
                       <button title="Edit this visit" (click)="store.editVisit(visit)">Edit ✎</button>
                       <button title="Print prescription" (click)="store.print(visit)">Print ▤</button>
+                      @if (store.whatsappReady && visit.medicines.length) {
+                        <button title="Send prescription on WhatsApp again" (click)="store.requestWhatsAppResend(visit)">
+                          WhatsApp 💬
+                        </button>
+                      }
                     }
                   }
                 </div>

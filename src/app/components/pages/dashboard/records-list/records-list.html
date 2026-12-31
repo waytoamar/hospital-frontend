@@ -76,6 +76,9 @@
               <div class="row-actions">
                 <button title="Edit visit" (click)="store.editVisit(visit)">✎</button>
                 <button title="Print" (click)="store.print(visit)">🖨</button>
+                @if (store.whatsappReady && visit.status === 'Completed' && visit.medicines.length) {
+                  <button title="Send prescription on WhatsApp again" (click)="store.requestWhatsAppResend(visit)">💬</button>
+                }
                 <button class="danger" title="Delete visit" (click)="store.deleteVisit(visit)">🗑</button>
               </div>
             </td>

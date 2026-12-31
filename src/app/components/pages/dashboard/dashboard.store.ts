@@ -55,6 +55,14 @@ export class DashboardStore implements OnDestroy {
   preprintedPaper = isPreprintedPaper();
   backupBusy = false;
   whatsappReady = false;
+  /**
+   * WhatsApp prescription waiting for the doctor's explicit confirmation.
+   * Completing a visit only opens this preview; nothing is sent until the
+   * doctor presses "Send on WhatsApp" in the dialog. `resend` marks the
+   * separate "send again" action for an already-completed visit.
+   */
+  whatsappPrompt: { visit: Visit; resend: boolean } | null = null;
+  whatsappSending = false;
   notice = '';
   noticeIsError = false;
 
@@ -103,8 +111,19 @@ export class DashboardStore implements OnDestroy {
   }
 
   logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+    // Subscribe, or the logout request is never sent and the server
+    // session cookie stays alive (the dashboard could be re-entered).
+    // Local patient data is dropped either way, then back to login.
+    const leave = () => {
+      this.visits = [];
+      this.selectedQueueVisit = null;
+      this.selectedPatientKey = '';
+      this.formRequest = null;
+      this.whatsappPrompt = null;
+      this.searchTerm = '';
+      this.router.navigate(['/login']);
+    };
+    this.auth.logout().subscribe({ next: leave, error: leave });
   }
 
   openStaff(): void {
@@ -353,7 +372,8 @@ export class DashboardStore implements OnDestroy {
 
         if (nextStatus === 'Completed') {
           this.selectedQueuePanel = 'done';
-          this.sendPrescriptionOnWhatsApp(updated);
+          // Completing alone never sends: open the WhatsApp preview instead.
+          this.promptWhatsApp(updated, false);
         } else if (fromLab) {
           // Reports are back: open the visit so the doctor can see them and write medicines
           this.selectedQueuePanel = 'consult';
@@ -400,12 +420,12 @@ export class DashboardStore implements OnDestroy {
     this.formRequest = null;
   }
 
-  /** After the form saved a visit: refresh the lists, send the prescription if completed. */
+  /** After the form saved a visit: refresh the lists; if completed, offer WhatsApp (preview first). */
   visitSaved(saved: Visit): void {
     this.formRequest = null;
     this.refreshVisits();
     if (saved.status === 'Completed') {
-      this.sendPrescriptionOnWhatsApp(saved);
+      this.promptWhatsApp(saved, false);
     }
   }
 
@@ -487,7 +507,7 @@ export class DashboardStore implements OnDestroy {
           this.selectedQueueVisit = visit;
         }
         if (status === 'Completed') {
-          this.sendPrescriptionOnWhatsApp(updated);
+          this.promptWhatsApp(updated, false);
         }
       },
       error: (err) => alert(err?.error?.message || 'Status could not be updated.'),
@@ -542,21 +562,61 @@ export class DashboardStore implements OnDestroy {
   // ===== WhatsApp =====
 
   /**
-   * After "Complete": makes the prescription PDF and the backend sends it on WhatsApp.
-   * Only when medicines were written, so an empty prescription is never sent.
+   * Opens the WhatsApp preview dialog (recipient number + medicines).
+   * Nothing is sent here. Only when medicines were written, so an empty
+   * prescription is never offered.
    */
-  private async sendPrescriptionOnWhatsApp(visit: Visit): Promise<void> {
+  promptWhatsApp(visit: Visit, resend: boolean): void {
     if (!this.whatsappReady || !visit._id || !(visit.medicines || []).length) {
       return;
     }
+    this.whatsappPrompt = { visit, resend };
+  }
+
+  /** Explicit "send again" for a completed visit: same preview, resend intent. */
+  requestWhatsAppResend(visit: Visit): void {
+    this.promptWhatsApp(visit, true);
+  }
+
+  cancelWhatsApp(): void {
+    if (!this.whatsappSending) {
+      this.whatsappPrompt = null;
+    }
+  }
+
+  /**
+   * The doctor pressed "Send on WhatsApp" in the preview dialog: only now
+   * is the PDF made and sent, with the explicit confirm (and resend, when
+   * that was the action) intent the backend checks.
+   */
+  async confirmWhatsApp(): Promise<void> {
+    const prompt = this.whatsappPrompt;
+    if (!prompt?.visit._id || this.whatsappSending) {
+      return;
+    }
+    const { visit, resend } = prompt;
+    this.whatsappSending = true;
     try {
       const pdf = await prescriptionPdfBase64(visit);
-      this.visitService.sendPrescriptionPdf(visit._id, pdf).subscribe({
-        next: (result) => this.showNotice(result.message, !result.sent),
-        error: (err) =>
-          this.showNotice(err?.error?.message || 'Prescription could not be sent on WhatsApp', true),
-      });
+      this.visitService
+        .sendPrescriptionPdf(visit._id!, pdf, { confirm: true, resend })
+        .subscribe({
+          next: (result) => {
+            this.whatsappSending = false;
+            this.whatsappPrompt = null;
+            this.showNotice(result.message, !result.sent);
+          },
+          error: (err) => {
+            // Keep the dialog open so the doctor can retry or cancel.
+            this.whatsappSending = false;
+            this.showNotice(
+              err?.error?.message || 'Prescription could not be sent on WhatsApp',
+              true,
+            );
+          },
+        });
     } catch (error) {
+      this.whatsappSending = false;
       this.showNotice((error as Error).message || 'Prescription PDF could not be made', true);
     }
   }

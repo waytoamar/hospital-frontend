@@ -110,13 +110,9 @@ addEventListener('message', ({ data }: MessageEvent<Incoming>) => {
   queue = queue.then(async () => {
     try {
       const asr = await load();
-      const started = performance.now();
       const result = await asr(audio);
       const text = String((Array.isArray(result) ? result[0]?.text : result?.text) || '').trim();
-      // Seen in the browser console (F12): how long each phrase took and what was heard.
-      console.log(
-        `[voice] ${(audio.length / 16000).toFixed(1)}s of speech -> ${((performance.now() - started) / 1000).toFixed(1)}s to write: "${text}"`,
-      );
+      // Dictated text is patient data: it is never written to the console.
       postMessage({ type: 'text', id, text });
     } catch (error: any) {
       console.error('[voice] could not write this phrase:', error);

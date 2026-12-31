@@ -6,7 +6,7 @@ import { DashboardStore } from '../dashboard.store';
 import { VisitFormRequest } from '../dashboard.models';
 import { VisitFormData } from './visit-form.model';
 import { FORM_STEPS } from './visit-form.options';
-import { findAllergyMatches } from './allergy-check';
+import { AllergyMatchDetail, findAllergyMatchDetails } from './allergy-check';
 import { PatientStep } from './steps/patient-step/patient-step';
 import { ClinicalStep } from './steps/clinical-step/clinical-step';
 import { MedicinesStep } from './steps/medicines-step/medicines-step';
@@ -44,20 +44,21 @@ export class VisitForm implements OnInit, DoCheck {
     return [this.form.allergies, this.form.comorbidities.drugAllergyDetails];
   }
 
-  /** Medicine names matching a recorded allergy text. Recomputed from the live form, so edits and drafts are covered. */
-  get allergyMatches(): string[] {
-    return findAllergyMatches(
+  /**
+   * Medicines matching a recorded allergy — directly by name, or by
+   * possible drug-class cross-reaction (e.g. Penicillin allergy vs
+   * Amoxicillin). Recomputed from the live form, so edits and drafts are
+   * covered. Saving is blocked until the doctor ticks the acknowledgement.
+   */
+  get allergyMatchDetails(): AllergyMatchDetail[] {
+    return findAllergyMatchDetails(
       this.form.medicines.map((medicine) => medicine.name),
       this.allergyTexts,
     );
   }
 
-  /** Each matched medicine with only the allergy text(s) that actually matched it, for the banner wording. */
-  get allergyMatchDetails(): { medicine: string; texts: string[] }[] {
-    return this.allergyMatches.map((medicine) => ({
-      medicine,
-      texts: this.allergyTexts.filter((text) => findAllergyMatches([medicine], [text]).length > 0),
-    }));
+  get allergyMatches(): string[] {
+    return this.allergyMatchDetails.map((detail) => detail.medicine);
   }
 
   private allergySignature(): string {
@@ -146,7 +147,8 @@ export class VisitForm implements OnInit, DoCheck {
     }
     // Recomputed here, so the check uses the medicines/allergy texts as
     // they are at save time, not as they were when the step was opened.
-    const matches = this.allergyMatches;
+    const details = this.allergyMatchDetails;
+    const matches = details.map((detail) => detail.medicine);
     if (matches.length && !this.allergyAck) {
       alert('Allergy warning: please check the allergy warning and tick the confirmation before saving.');
       return;
@@ -159,7 +161,12 @@ export class VisitForm implements OnInit, DoCheck {
     // Record only the doctor's explicit acknowledgement of this warning,
     // for this save only. Nothing is recorded when no warning was shown.
     if (matches.length && this.allergyAck) {
-      visit.allergyAlertAck = { medicine: matches.join(', '), at: new Date().toISOString() };
+      visit.allergyAlertAck = {
+        medicine: matches.join(', '),
+        at: new Date().toISOString(),
+        acknowledged: true,
+        possibleCrossReaction: details.some((detail) => detail.kind === 'cross'),
+      };
     }
     const request = this.editingId
       ? this.visitService.updateVisit(this.editingId, visit)

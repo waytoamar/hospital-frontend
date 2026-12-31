@@ -98,7 +98,14 @@ export interface Visit {
   // Doctor's explicit acknowledgement of an allergy warning, set only when
   // a warning was shown and confirmed for that one save. Never filled in
   // automatically; `medicine` is the matched medicine names, joined.
-  allergyAlertAck?: { medicine: string; at: string };
+  allergyAlertAck?: {
+    medicine: string;
+    at: string;
+    /** Explicit doctor acknowledgement of the warning shown for this save. */
+    acknowledged: true;
+    /** True when any matched medicine was a possible class cross-reaction. */
+    possibleCrossReaction: boolean;
+  };
 }
 
 @Injectable({
@@ -178,11 +185,19 @@ export class VisitService {
     return this.http.get<{ prescription: boolean }>(`${API_BASE}/whatsapp/features`);
   }
 
-  // pdf: the prescription PDF as base64 text
-  sendPrescriptionPdf(id: string, pdf: string) {
+  /**
+   * pdf: the prescription PDF as base64 text.
+   * Contract with the backend: a send happens ONLY when the doctor pressed
+   * the explicit confirm button in the preview dialog, so `confirm: true`
+   * is always sent and the backend must reject requests without it.
+   * `resend: false` (first send) must be idempotent on the backend — a
+   * repeat must not send a second copy. `resend: true` is the doctor's
+   * separate, explicit "send again" action and may send another copy.
+   */
+  sendPrescriptionPdf(id: string, pdf: string, intent: { confirm: true; resend: boolean }) {
     return this.http.post<{ sent: boolean; message: string }>(
       `${this.url}/${id}/prescription-pdf`,
-      { pdf },
+      { pdf, confirm: intent.confirm, resend: intent.resend, intent: intent.resend ? 'resend' : 'send' },
       this.options,
     );
   }

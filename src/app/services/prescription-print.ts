@@ -166,15 +166,9 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
   const drugDetails = como?.drugAllergyDetails;
   const surgicalNote = como?.surgicalComplicationsNote;
 
-  if (como?.drugAllergy === 'Yes') {
-    comoLines.push(
-      `<p><b>Drug allergy:</b> Yes${has(drugDetails) ? ' — ' + escapeHtml(drugDetails) : ''}</p>`,
-    );
-  } else if (como?.drugAllergy === 'No') {
-    comoLines.push('<p><b>Drug allergy:</b> No</p>');
-  } else if (has(visit.allergies)) {
-    comoLines.push(`<p><b>Allergies:</b> ${escapeHtml(visit.allergies)}</p>`);
-  }
+  // Allergy is NOT printed here: it has its own always-visible banner under
+  // the patient name (below), so a Yes/No drug-allergy answer can never
+  // hide the recorded allergy text on the printed prescription.
 
   if (como?.surgicalComplications) {
     comoLines.push(
@@ -264,6 +258,24 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
   const followUpSection = has(visit.followUpDate)
     ? `<p class="follow"><b>Follow-up date:</b> ${escapeHtml(formatDate(visit.followUpDate))}</p>`
     : '';
+
+  // ---- Allergy banner: always printed, directly under the patient name ----
+  // Shows every recorded allergy text. When nothing was recorded it says
+  // "Not recorded" — never "No", which would invent a clinical answer.
+  const allergyParts: string[] = [];
+  if (has(visit.allergies)) {
+    allergyParts.push(escapeHtml(String(visit.allergies).trim()));
+  }
+  if (como?.drugAllergy === 'Yes') {
+    allergyParts.push(
+      `Drug allergy: Yes${has(drugDetails) ? ' — ' + escapeHtml(drugDetails) : ''}`,
+    );
+  } else if (como?.drugAllergy === 'No' && !allergyParts.length) {
+    allergyParts.push('Drug allergy: No (as recorded)');
+  }
+  const allergyBanner = `<div class="allergy-banner"><b>⚠ Allergies:</b> ${
+    allergyParts.length ? allergyParts.join(' · ') : 'Not recorded'
+  }</div>`;
 
   const preprinted = forPdf ? false : isPreprintedPaper();
 
@@ -405,6 +417,23 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
 
             .block { margin: 8px 0; }
 
+            /* Allergy must never be hidden on paper or in the PDF */
+            .allergy-banner {
+              display: block !important;
+              visibility: visible !important;
+              margin: 6px 0 8px;
+              padding: 5px 8px;
+              border: 1.5px solid #b3261e;
+              border-radius: 4px;
+              background: #fdecea;
+              color: #7a1610;
+              font-size: 13px;
+              page-break-inside: avoid;
+            }
+            @media print {
+              .allergy-banner { display: block !important; visibility: visible !important; }
+            }
+
             .inv { margin: 2px 0 0; padding-left: 20px; font-weight: 600; }
             .inv li { margin: 1px 0; }
 
@@ -499,6 +528,7 @@ function prescriptionHtml(visit: Visit, forPdf = false): string {
                   </div>
                 </div>
 
+                ${allergyBanner}
                 ${symptomsSection}
                 ${examSection}
                 ${comoSection}

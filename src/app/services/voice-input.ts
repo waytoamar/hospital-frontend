@@ -157,7 +157,6 @@ export class VoiceInputService {
     let pending = '';
     const send = (raw: string) => {
       const text = cleanDictation(raw);
-      console.log('[voice] typed into the box:', text);
       if (text) {
         this.zone.run(() => onText(text));
       }
@@ -175,10 +174,7 @@ export class VoiceInputService {
         }
       }
       pending = interim;
-      // Seen in the browser console (F12, filter "voice"): what Chrome heard.
-      if (interim.trim()) console.log('[voice] hearing:', interim.trim());
       if (finished.trim()) {
-        console.log('[voice] final:', finished.trim());
         send(finished);
       }
     };
@@ -197,7 +193,6 @@ export class VoiceInputService {
       });
 
     recognition.onend = () => {
-      console.log('[voice] mic session ended', pending.trim() ? `(kept: "${pending.trim()}")` : '');
       if (pending.trim()) {
         send(pending);
         pending = '';

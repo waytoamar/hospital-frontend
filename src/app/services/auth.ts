@@ -1,7 +1,7 @@
 import { API_BASE } from './api';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 
 export type Role = 'doctor' | 'receptionist' | 'pharmacist' | 'lab';
 
@@ -78,13 +78,31 @@ export class AuthService {
     return this.staffName || this.doctor?.displayName || this.doctor?.username || 'Doctor';
   }
 
+  /** Forget the signed-in person and any patient draft kept on this computer. */
+  clearSession(): void {
+    this.doctor = null;
+    this.role = null;
+    this.staffName = '';
+    try {
+      // Visit drafts hold patient details: they must not survive logout
+      // on a shared clinic computer. UI preferences (sidebar, paper) stay.
+      for (const key of Object.keys(localStorage)) {
+        if (key.toLowerCase().includes('draft')) {
+          localStorage.removeItem(key);
+        }
+      }
+      sessionStorage.clear();
+    } catch {
+      // Storage blocked (private window): nothing was kept there anyway.
+    }
+  }
+
   logout() {
-    return this.http.post(`${this.url}/logout`, {}, { withCredentials: true }).pipe(
-      tap(() => {
-        this.doctor = null;
-        this.role = null;
-        this.staffName = '';
-      }),
-    );
+    // Callers MUST subscribe: an unsubscribed Observable never sends the
+    // request, so the server session cookie would stay alive. Local state
+    // is cleared in finalize, so it is forgotten even if the call fails.
+    return this.http
+      .post(`${this.url}/logout`, {}, { withCredentials: true })
+      .pipe(finalize(() => this.clearSession()));
   }
 }
