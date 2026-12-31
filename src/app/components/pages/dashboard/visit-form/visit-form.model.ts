@@ -104,6 +104,33 @@ export class VisitFormData {
     this.medicines = copyMedicines(last.medicines);
   }
 
+  /**
+   * Today's visit already has some notes but no medicines: fill only the
+   * EMPTY parts from the last visit, so nothing the doctor typed today is lost.
+   */
+  fillEmptyFromLastVisit(last: Visit): boolean {
+    let changed = false;
+    if (!this.disease.trim() && last.disease) {
+      this.disease = last.disease;
+      changed = true;
+    }
+    if (!this.diagnosis.trim() && last.diagnosis) {
+      this.diagnosis = last.diagnosis;
+      changed = true;
+    }
+    const como = this.comorbidities as unknown as Record<string, unknown>;
+    const comoEmpty = Object.values(como).every((value) => !value);
+    if (comoEmpty && last.comorbidities) {
+      this.comorbidities = { ...emptyComorbidities(), ...last.comorbidities };
+      changed = true;
+    }
+    if (!this.medicines.some((medicine) => medicine.name.trim()) && last.medicines?.length) {
+      this.medicines = copyMedicines(last.medicines);
+      changed = true;
+    }
+    return changed;
+  }
+
   /** The visit to send to the server. */
   toVisit(): Visit {
     return {

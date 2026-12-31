@@ -79,9 +79,15 @@ export class VisitForm implements OnInit, DoCheck {
     if (this.request.mode === 'edit' && visit) {
       this.editingId = visit._id || null;
       this.form.fillAll(visit);
-      // Empty visit registered by reception: start from the patient's last visit
+      // Empty visit registered by reception: start from the patient's last visit.
+      // Notes typed but no medicines yet: fill only the empty parts from it.
       if (!visit.disease && !visit.diagnosis && !visit.medicines?.length) {
         this.copyFromLastVisit(visit, visit._id);
+      } else if (!visit.medicines?.length && visit.status !== 'Completed') {
+        const last = this.store.lastFilledVisit(visit, visit._id);
+        if (last && this.form.fillEmptyFromLastVisit(last)) {
+          this.copiedFrom = last.visitDate || '';
+        }
       }
     } else if (visit) {
       this.form.fillPatient(visit);
